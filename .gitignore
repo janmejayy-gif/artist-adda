@@ -1,0 +1,30 @@
+node_modules/
+dist/
+build/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+server/.env
+client/.env
+
+# Runtime uploads (user media must never be committed)
+server/uploads/
+!server/uploads/.gitkeep
+
+# Logs & OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Test artifacts
+server/tests/.tmp/
+*.tsbuildinfo
