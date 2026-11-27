@@ -35,7 +35,7 @@ import {
   toReviewDTO,
   toSubmissionDTO,
 } from '../services/serializers.js';
-import { canListenToSubmission, getArtistProfile, getLabelProfile } from '../services/access.js';
+import { canListenToSubmission, getArtistProfile, getLabelProfile, assertCanEngage } from '../services/access.js';
 import { getSettings } from '../services/settings.js';
 import { transitionStatus, hasOpenSubmission, refreshSubmissionCounters } from '../services/workflow.js';
 import { createNotification, notifyMany } from '../services/notifications.js';
@@ -313,20 +313,39 @@ router.get(
         throw conflict('This submission is closed for review.');
       }
 
-      // First open by a label records a view and starts the review clock.
-      await Submission.updateOne({ _id: submission._id }, { $inc: { views: 1 } });
-      let review = await Review.findOne({ submission: submission._id, label: req.user._id });
-      if (!review) {
-        review = await Review.create({
-          submission: submission._id,
-          label: req.user._id,
-          labelName: labelProfile?.labelName || req.user.name,
-          state: REVIEW_STATE.VIEWED,
-          firstViewedAt: new Date(),
-        });
-      } else if (!review.firstViewedAt) {
-        review.firstViewedAt = new Date();
-        await review.save();
+      // Opening a submission is worth exactly one view per label: the first
+      // time. Reloading the page, or the platform team inspecting it, must not
+      // inflate the artist's "label views" metric.
+      const { value: review, lastErrorObject } = await Review.findOneAndUpdate(
+        { submission: submission._id, label: req.user._id },
+        {
+          $setOnInsert: {
+            submission: submission._id,
+            label: req.user._id,
+            labelName: labelProfile?.labelName || req.user.name,
+            state: REVIEW_STATE.VIEWED,
+            firstViewedAt: new Date(),
+          },
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true, includeResultMetadata: true },
+      );
+      const isFirstView = lastErrorObject?.updatedExisting === false;
+
+      if (isFirstView) {
+        const counted = await Submission.findByIdAndUpdate(
+          submission._id,
+          { $inc: { views: 1 } },
+          { new: true, select: 'views' },
+        ).lean();
+        // Keep the payload honest: report the count we just wrote, not the
+        // snapshot loaded before it.
+        if (counted) submission.views = counted.views;
+      } else if (!review?.firstViewedAt) {
+        // Backfill the review clock for rows created before it was tracked.
+        await Review.updateOne(
+          { _id: review._id },
+          { $set: { firstViewedAt: new Date() } },
+        );
       }
       if (
         submission.status === SUBMISSION_STATUS.SUBMITTED &&
@@ -338,8 +357,6 @@ router.get(
           req,
         });
       }
-    } else if (isAdmin) {
-      await Submission.updateOne({ _id: submission._id }, { $inc: { views: 1 } });
     }
 
     const [artistProfile, artistUser, labelProfile] = await Promise.all([
@@ -420,6 +437,7 @@ router.post(
 
     const submission = await Submission.findById(id);
     if (!submission) throw notFound('Submission not found.');
+    await assertCanEngage(req.user, submission);
     if (!DISCOVERABLE_STATUSES.includes(submission.status)) {
       throw conflict('This submission is closed for review.');
     }
@@ -525,6 +543,7 @@ router.post(
     }
     const submission = await Submission.findById(id);
     if (!submission) throw notFound('Submission not found.');
+    await assertCanEngage(req.user, submission);
     if (!DISCOVERABLE_STATUSES.includes(submission.status)) {
       throw conflict('This submission is closed.');
     }

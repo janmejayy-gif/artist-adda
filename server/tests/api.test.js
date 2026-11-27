@@ -379,6 +379,27 @@ describe('messaging and notifications', () => {
   });
 });
 
+describe('label review pipeline', () => {
+  it('returns the label\'s own reviews with submission summaries', async () => {
+    const res = await state.request
+      .get('/api/labels/me/reviews?state=interested')
+      .set(auth(labelToken));
+    assert.equal(res.status, 200);
+    assert.ok(res.body.items.length >= 1);
+    const [item] = res.body.items;
+    assert.equal(item.review.state, 'interested');
+    assert.equal(item.submission.title, 'Monsoon Letters');
+    assert.equal(item.submission.song, undefined);
+  });
+
+  it('keeps one label\'s shortlist private from another label', async () => {
+    const other = await registerLabel({ labelName: 'Other Label' });
+    const res = await state.request.get('/api/labels/me/reviews').set(auth(other.token));
+    assert.equal(res.status, 200);
+    assert.equal(res.body.items.length, 0);
+  });
+});
+
 describe('proposal to agreement', () => {
   let proposalId;
   let agreementId;

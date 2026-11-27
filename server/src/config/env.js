@@ -47,6 +47,8 @@ export const env = {
   maxAudioMb: int(process.env.MAX_AUDIO_MB, 40),
   maxImageMb: int(process.env.MAX_IMAGE_MB, 5),
   maxLyricsMb: int(process.env.MAX_LYRICS_MB, 1),
+  /** Where the built SPA lives (only used when NODE_ENV=production). */
+  clientDistDir: process.env.CLIENT_DIST_DIR || null,
   // Email: "console" writes to the log and the notification feed. Set MAIL_TRANSPORT=smtp
   // plus SMTP_* variables to deliver real mail.
   mailTransport: process.env.MAIL_TRANSPORT || 'console',

@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import env from './config/env.js';
 import { isDatabaseConnected } from './config/db.js';
 import { generalLimiter } from './middleware/rateLimit.js';
@@ -80,8 +81,9 @@ export function createApp() {
   app.use('/api/reports', reportRoutes);
   app.use('/api/admin', adminRoutes);
 
-  // Serve the built SPA when it exists so a single container can host both.
-  const clientDist = path.resolve(process.cwd(), '../client/dist');
+  // Serve the built SPA when it exists so one process can host the whole app.
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const clientDist = env.clientDistDir || path.resolve(here, '../../client/dist');
   if (env.isProd) {
     app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
     app.get(/^\/(?!api).*/, (_req, res, next) => {

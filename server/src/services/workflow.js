@@ -108,6 +108,68 @@ export async function transitionStatus(
   return submission;
 }
 
+/**
+ * Shortest legal route through the transition graph from one status to another,
+ * as a list of statuses to visit. Returns null when no route exists.
+ *
+ * Callers that need a distant target (SUBMITTED -> NEGOTIATION) must not guess
+ * the intermediate hops themselves: the graph does not allow every jump, and a
+ * hand-written ladder silently 409s when it skips a step.
+ */
+export function pathToStatus(from, to) {
+  if (from === to) return [];
+  const queue = [[from]];
+  const seen = new Set([from]);
+
+  while (queue.length) {
+    const path = queue.shift();
+    const last = path[path.length - 1];
+    for (const next of STATUS_TRANSITIONS[last] || []) {
+      if (next === to) return [...path.slice(1), next];
+      if (seen.has(next)) continue;
+      seen.add(next);
+      queue.push([...path, next]);
+    }
+  }
+  return null;
+}
+
+/**
+ * Walk a submission to `target` along the shortest legal route. Intermediate
+ * hops stay quiet (no notification) and carry no note, so the artist is
+ * notified once and the audit trail only annotates the hop that matters.
+ */
+export async function advanceStatus(
+  submission,
+  target,
+  actor,
+  { note = '', notify = true, req = null } = {},
+) {
+  const path = pathToStatus(submission.status, target);
+  if (!path) {
+    throw conflict(
+      `A submission cannot move from ${submission.status} to ${target}. Allowed: ${
+        (STATUS_TRANSITIONS[submission.status] || []).join(', ') || 'none'
+      }.`,
+      {
+        from: submission.status,
+        to: target,
+        allowed: STATUS_TRANSITIONS[submission.status] || [],
+      },
+    );
+  }
+
+  for (let index = 0; index < path.length; index += 1) {
+    const isFinal = index === path.length - 1;
+    await transitionStatus(submission, path[index], actor, {
+      note: isFinal ? note : '',
+      notify: isFinal ? notify : false,
+      req,
+    });
+  }
+  return submission;
+}
+
 /** A song can only have one open submission at a time. */
 export async function hasOpenSubmission(songId) {
   return Submission.exists({ song: songId, isOpen: true });
@@ -120,4 +182,10 @@ export async function openProposalCount(submissionId) {
   });
 }
 
-export default { transitionStatus, refreshSubmissionCounters, hasOpenSubmission };
+export default {
+  transitionStatus,
+  advanceStatus,
+  pathToStatus,
+  refreshSubmissionCounters,
+  hasOpenSubmission,
+};

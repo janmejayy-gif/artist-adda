@@ -12,6 +12,7 @@ import { messageLimiter } from '../middleware/rateLimit.js';
 import { badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { objectId, parseSchema } from '../utils/validation.js';
 import { toConversationDTO, toMessageDTO } from '../services/serializers.js';
+import { assertCanViewSubmission } from '../services/access.js';
 import { createNotification } from '../services/notifications.js';
 import { recordAudit } from '../services/audit.js';
 
@@ -74,6 +75,16 @@ router.post(
     if (other.role === ROLES.ADMIN) throw badRequest('Platform accounts cannot be messaged directly.');
 
     const pair = [req.user._id, other._id];
+
+    // A thread may only be tagged with a submission the sender is allowed to
+    // see, otherwise the id alone would leak its title and status back to them
+    // through GET /conversations/:id.
+    if (data.submissionId) {
+      const submission = await Submission.findById(data.submissionId);
+      if (!submission) throw notFound('That submission does not exist.');
+      await assertCanViewSubmission(req.user, submission);
+    }
+
     let conversation = data.submissionId
       ? await Conversation.findOne({
           participants: { $all: pair, $size: 2 },

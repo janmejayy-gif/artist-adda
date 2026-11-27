@@ -12,15 +12,14 @@ import {
   PROPOSAL_STATUS,
   ROLES,
   SUBMISSION_STATUS,
-  canTransition,
 } from '../config/constants.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { badRequest, conflict, forbidden, notFound } from '../utils/httpError.js';
 import { objectId, parseSchema } from '../utils/validation.js';
 import { toProposalDTO } from '../services/serializers.js';
-import { getLabelProfile } from '../services/access.js';
-import { transitionStatus } from '../services/workflow.js';
+import { getLabelProfile, assertCanEngage } from '../services/access.js';
+import { advanceStatus, transitionStatus } from '../services/workflow.js';
 import { createNotification } from '../services/notifications.js';
 import { recordAudit } from '../services/audit.js';
 
@@ -96,20 +95,9 @@ router.post(
     });
     if (existingActive) throw conflict('An agreement already exists for this submission.');
 
-    // Reach NEGOTIATION through a legal path in the state machine.
-    if (!canTransition(submission.status, SUBMISSION_STATUS.NEGOTIATION)) {
-      if (submission.status === SUBMISSION_STATUS.SUBMITTED) {
-        await transitionStatus(submission, SUBMISSION_STATUS.UNDER_REVIEW, req.user, {
-          note: 'Proposal opened by label',
-          req,
-        });
-      } else if (submission.status !== SUBMISSION_STATUS.NEGOTIATION) {
-        await transitionStatus(submission, SUBMISSION_STATUS.LABEL_INTERESTED, req.user, {
-          note: 'Proposal opened by label',
-          req,
-        });
-      }
-    }
+    // Visibility is checked after the specific conflicts above so a label still
+    // gets the actionable reason when it is its own submission that has moved on.
+    await assertCanEngage(req.user, submission);
 
     const terms = {
       dealType: data.dealType,
@@ -135,7 +123,9 @@ router.post(
       status: PROPOSAL_STATUS.PROPOSED,
     });
 
-    await transitionStatus(submission, SUBMISSION_STATUS.NEGOTIATION, req.user, {
+    // A proposal always means negotiation. The graph has no direct jump from
+    // SUBMITTED or UNDER_REVIEW, so let the workflow walk the legal route.
+    await advanceStatus(submission, SUBMISSION_STATUS.NEGOTIATION, req.user, {
       note: `${labelProfile.labelName} sent a ${data.dealType} proposal`,
       req,
     });

@@ -14,7 +14,9 @@ import Notification from '../models/Notification.js';
 import {
   ROLES,
   ROLE_VALUES,
+  REPORT_STATUS_VALUES,
   SUBMISSION_STATUS,
+  SUBMISSION_STATUS_VALUES,
   USER_STATUS,
 } from '../config/constants.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -24,7 +26,7 @@ import { escapeRegex, paginated, parsePagination } from '../utils/pagination.js'
 import { objectId, parseSchema } from '../utils/validation.js';
 import { toLabelDTO, toUserDTO } from '../services/serializers.js';
 import { getSettings, updateSettings } from '../services/settings.js';
-import { transitionStatus } from '../services/workflow.js';
+import { advanceStatus } from '../services/workflow.js';
 import { createNotification } from '../services/notifications.js';
 import { recordAudit } from '../services/audit.js';
 
@@ -214,7 +216,33 @@ router.patch(
       user.suspendedReason = data.status === USER_STATUS.SUSPENDED ? data.reason || 'Suspended by admin' : '';
       if (data.status === USER_STATUS.SUSPENDED) user.tokenVersion = (user.tokenVersion || 0) + 1;
     }
-    if (data.role) user.role = data.role;
+    if (data.role && data.role !== user.role) {
+      user.role = data.role;
+      // The role decides which profile the account is driven by. Without this
+      // the user lands in a role whose profile does not exist and every
+      // /labels/me or /artists/me call 404s for good.
+      if (data.role === ROLES.LABEL) {
+        await LabelProfile.findOneAndUpdate(
+          { user: user._id },
+          {
+            $setOnInsert: {
+              user: user._id,
+              labelName: user.name,
+              labelType: 'independent',
+              contactEmail: user.email,
+              verified: false,
+            },
+          },
+          { upsert: true, new: true, setDefaultsOnInsert: true },
+        );
+      } else if (data.role === ROLES.ARTIST) {
+        await ArtistProfile.findOneAndUpdate(
+          { user: user._id },
+          { $setOnInsert: { user: user._id, stageName: user.name } },
+          { upsert: true, new: true, setDefaultsOnInsert: true },
+        );
+      }
+    }
     await user.save();
 
     await recordAudit(req, {
@@ -308,14 +336,25 @@ router.post(
   }),
 );
 
+const adminSubmissionQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.enum(SUBMISSION_STATUS_VALUES).optional(),
+  q: z.string().trim().max(120).optional(),
+});
+
 router.get(
   '/submissions',
   asyncHandler(async (req, res) => {
-    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 20 });
+    const query = parseSchema(adminSubmissionQuerySchema, req.query);
+    const page = query.page;
+    const limit = query.limit;
+    const skip = (page - 1) * limit;
+
     const filter = {};
-    if (req.query.status) filter.status = String(req.query.status).toUpperCase();
-    if (req.query.q) {
-      const rx = new RegExp(escapeRegex(String(req.query.q)), 'i');
+    if (query.status) filter.status = query.status;
+    if (query.q) {
+      const rx = new RegExp(escapeRegex(query.q), 'i');
       filter.$or = [{ title: rx }, { artistStageName: rx }];
     }
 
@@ -386,7 +425,9 @@ router.post(
       }
       submission.moderationNote = data.note || 'Removed by the platform team.';
       submission.isModerated = false;
-      await transitionStatus(submission, SUBMISSION_STATUS.REJECTED, req.user, {
+      // Rejection must work from any open status, including NEGOTIATION, which
+      // cannot jump straight to REJECTED.
+      await advanceStatus(submission, SUBMISSION_STATUS.REJECTED, req.user, {
         note: submission.moderationNote,
         req,
       });
@@ -403,12 +444,21 @@ router.post(
   }),
 );
 
+const adminReportQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.enum(REPORT_STATUS_VALUES).optional(),
+});
+
 router.get(
   '/reports',
   asyncHandler(async (req, res) => {
-    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 20 });
+    const query = parseSchema(adminReportQuerySchema, req.query);
+    const { page, limit } = query;
+    const skip = (page - 1) * limit;
+
     const filter = {};
-    if (req.query.status) filter.status = req.query.status;
+    if (query.status) filter.status = query.status;
 
     const [reports, total] = await Promise.all([
       Report.find(filter)
@@ -447,7 +497,7 @@ router.patch(
     const id = parseSchema(objectId, req.params.id);
     const data = parseSchema(
       z.object({
-        status: z.enum(['open', 'reviewing', 'resolved', 'dismissed']),
+        status: z.enum(REPORT_STATUS_VALUES),
         resolutionNote: z.string().trim().max(1000).optional(),
       }),
       req.body,

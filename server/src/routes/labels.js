@@ -11,7 +11,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { uploadImage, uploadVerification, toStoredFile, discardUpload } from '../middleware/upload.js';
 import { badRequest, notFound } from '../utils/httpError.js';
-import { escapeRegex, paginated } from '../utils/pagination.js';
+import { escapeRegex, paginated, parsePagination } from '../utils/pagination.js';
 import { genreEnum, languageEnum, objectId, optionalUrl, parseQuery, parseSchema } from '../utils/validation.js';
 import { media, toLabelDTO } from '../services/serializers.js';
 import { getSettings } from '../services/settings.js';
@@ -187,6 +187,74 @@ router.post(
       discardUpload(req.file);
       throw error;
     }
+  }),
+);
+
+/** The signed-in label's own reviews — powers the private shortlist. */
+router.get(
+  '/me/reviews',
+  authenticate,
+  requireRole(ROLES.LABEL),
+  asyncHandler(async (req, res) => {
+    const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 20, maxLimit: 60 });
+    const filter = { label: req.user._id };
+    if (req.query.state) {
+      const states = String(req.query.state)
+        .split(',')
+        .map((state) => state.trim().toLowerCase())
+        .filter(Boolean);
+      if (states.length) filter.state = { $in: states };
+    }
+
+    const [reviews, total, counts] = await Promise.all([
+      Review.find(filter).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean(),
+      Review.countDocuments(filter),
+      Review.aggregate([
+        { $match: { label: req.user._id } },
+        { $group: { _id: '$state', count: { $sum: 1 } } },
+      ]),
+    ]);
+
+    const submissions = await Submission.find({
+      _id: { $in: reviews.map((review) => review.submission) },
+    })
+      .select('title genre language category status artistStageName views listenCount interestCount shortlistCount submittedAt song')
+      .lean();
+    const byId = Object.fromEntries(submissions.map((item) => [String(item._id), item]));
+
+    res.json({
+      ...paginated(
+        reviews
+          .map((review) => {
+            const submission = byId[String(review.submission)];
+            if (!submission) return null;
+            return {
+              review: {
+                id: String(review._id),
+                state: review.state,
+                rating: review.rating,
+                note: review.note,
+                updatedAt: review.updatedAt,
+                firstViewedAt: review.firstViewedAt,
+              },
+              submission: {
+                id: String(submission._id),
+                title: submission.title,
+                genre: submission.genre,
+                language: submission.language,
+                category: submission.category,
+                status: submission.status,
+                artistStageName: submission.artistStageName,
+                submittedAt: submission.submittedAt,
+              },
+            };
+          })
+          .filter(Boolean),
+        total,
+        { page, limit },
+      ),
+      counts: Object.fromEntries(counts.map((row) => [row._id, row.count])),
+    });
   }),
 );
 

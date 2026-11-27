@@ -65,6 +65,21 @@ export async function assertCanViewSubmission(user, submission) {
   }
 }
 
+/**
+ * A label may only review, shortlist, express interest in or propose on a
+ * submission it is actually allowed to see. Visibility is checked here rather
+ * than at each route so an invitation-only submission can never be engaged with
+ * by simply knowing its id.
+ */
+export async function assertCanEngage(user, submission) {
+  if (user?.role === ROLES.ADMIN) return;
+  if (await canViewSubmission(user, submission)) return;
+  if (submission.visibility === VISIBILITY.INVITE_ONLY) {
+    throw forbidden('This submission is invitation-only.');
+  }
+  throw forbidden('This submission is not open to your label.');
+}
+
 export async function assertCanListen(user, submission) {
   if (!(await canListenToSubmission(user, submission))) {
     throw forbidden(
@@ -77,6 +92,7 @@ export default {
   canViewSubmission,
   canListenToSubmission,
   assertCanViewSubmission,
+  assertCanEngage,
   assertCanListen,
   getArtistProfile,
   getLabelProfile,

@@ -185,6 +185,8 @@ export const REPORT_STATUS = Object.freeze({
   DISMISSED: 'dismissed',
 });
 
+export const REPORT_STATUS_VALUES = Object.values(REPORT_STATUS);
+
 export const REPORT_REASON_VALUES = [
   'copyright',
   'impersonation',
