@@ -2071,3 +2071,963 @@
     width: 100%;
   }
 }
+
+/* =========================================================================
+   EDITORIAL LAYER
+   -------------------------------------------------------------------------
+   The rules below re-express the earlier "late-night listening room" layout
+   in the editorial direction: ink on paper, oversized display type, hairline
+   rules, enormous negative space, asymmetric image-led grids. They are
+   appended deliberately so the cascade overrides the earlier blocks without
+   deleting anything that still works (dashboards, tables, chat, charts).
+   ========================================================================= */
+
+/* ---- theme toggle ------------------------------------------------------ */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.7rem;
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.theme-toggle-block {
+  margin-top: var(--space-3);
+  justify-content: center;
+  width: 100%;
+}
+
+@media (max-width: 860px) {
+  .nav-actions .theme-toggle:not(.theme-toggle-block) .theme-toggle-text {
+    display: none;
+  }
+  .nav-actions .theme-toggle:not(.theme-toggle-block) {
+    padding: 0.4rem 0.55rem;
+  }
+}
+
+/* ---- shell & rhythm --------------------------------------------------- */
+
+.nav {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(18px) saturate(1.05);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.brand:hover {
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brand-mark {
+  color: var(--text-muted);
+  padding-inline: 0.05em;
+}
+
+.brand-sub {
+  display: none;
+}
+
+.nav-links {
+  gap: clamp(1rem, 2vw, 1.9rem);
+}
+
+.nav-link {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-block: 0.35rem;
+  border-bottom: 1px solid transparent;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.nav-link:hover {
+  color: var(--text);
+  border-bottom-color: var(--text);
+  text-decoration: none;
+}
+
+.nav-link.active {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+.main {
+  padding-block: 0 var(--space-24);
+}
+
+.section {
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+
+.section-tight {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.section-rule {
+  border-top: 1px solid var(--border);
+}
+
+/* Section headers: an index label on a rule, then a large heading. */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+
+.section-head h2 {
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+  max-width: 22ch;
+  margin: 0;
+}
+
+.section-index {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+/* ---- editorial hero --------------------------------------------------- */
+
+.hero {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.hero::after {
+  display: none;
+}
+
+.hero-inner {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem);
+}
+
+.hero-eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: var(--text-mega);
+  font-weight: 500;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  max-width: 16ch;
+  margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+  text-wrap: balance;
+}
+
+.hero-title em {
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.hero-lede {
+  font-size: clamp(1rem, 1.4vw, 1.1875rem);
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 44ch;
+  margin: 0 0 clamp(1.75rem, 4vw, 2.75rem);
+  letter-spacing: -0.008em;
+}
+
+.hero-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hero-foot {
+  margin-top: var(--space-6);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+}
+
+/* Category rail under the hero: ARTISTS / MUSIC / LABELS */
+.hero-cats {
+  display: flex;
+  gap: clamp(1.25rem, 4vw, 3rem);
+  flex-wrap: wrap;
+  align-items: center;
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-cat {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.hero-cat:hover {
+  color: var(--text);
+  border-bottom-color: var(--text);
+  text-decoration: none;
+}
+
+.hero-cat-count {
+  color: var(--text);
+  margin-left: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Full-bleed editorial image band */
+.hero-frame {
+  position: relative;
+  margin-top: clamp(1.75rem, 4vw, 3rem);
+  aspect-ratio: 21 / 9;
+  overflow: hidden;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+}
+
+.hero-frame img,
+.hero-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.02);
+  transition: transform 1.4s var(--ease-out);
+}
+
+.hero-frame:hover img {
+  transform: scale(1.05);
+}
+
+.hero-frame-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
+}
+
+/* ---- stat strip as a ruled ledger row --------------------------------- */
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  gap: 0;
+}
+
+.stat {
+  padding: clamp(1.25rem, 3vw, 2rem) clamp(0.75rem, 2vw, 1.5rem);
+  border-right: 1px solid var(--border);
+}
+
+.stat:last-child {
+  border-right: none;
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.stat-label {
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: var(--space-2);
+}
+
+/* ---- artist & music discovery: ruled rows, not cards ------------------ */
+
+.artist-card {
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding: var(--space-5) 0;
+  transition: none;
+}
+
+.artist-card:hover {
+  background: transparent;
+  border-color: var(--border);
+}
+
+.artist-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  margin: 0;
+}
+
+.artist-sub {
+  font-size: var(--text-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.artist-bio {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 56ch;
+}
+
+.grid-auto {
+  gap: 0 clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.tag {
+  border-radius: 0;
+  border-color: transparent;
+  border-bottom: 1px solid var(--border);
+  padding-inline: 0;
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.chip-row {
+  gap: var(--space-4);
+}
+
+/* ---- flow steps ------------------------------------------------------- */
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.flow-step {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.5rem) 0;
+}
+
+.flow-step:last-child {
+  border-right: none;
+}
+
+.flow-num {
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-5);
+}
+
+.flow-step h3 {
+  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  letter-spacing: -0.025em;
+  margin-bottom: var(--space-3);
+}
+
+.flow-step p {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  max-width: 38ch;
+}
+
+/* ---- quote band ------------------------------------------------------- */
+
+.quote-band {
+  background: var(--surface-sunken);
+  border-block: 1px solid var(--border);
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.manifesto {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  max-width: 20ch;
+  margin: 0;
+}
+
+.manifesto em {
+  font-style: normal;
+  color: var(--text-muted);
+}
+
+.manifesto-copy {
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--text-muted);
+  max-width: 52ch;
+}
+
+/* ---- genre rail ------------------------------------------------------- */
+
+.genre-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-top: 1px solid var(--border);
+}
+
+.genre-pill {
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: transparent;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.genre-pill:hover {
+  color: var(--text);
+  background: var(--surface-sunken);
+  text-decoration: none;
+}
+
+/* ---- footer ----------------------------------------------------------- */
+
+.footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding-block: clamp(2.5rem, 5vw, 4rem) var(--space-8);
+  margin-top: 0;
+}
+
+.footer h4 {
+  font-family: var(--font-body);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-4);
+}
+
+.footer-links a,
+.footer-note {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.footer-links a:hover {
+  color: var(--text);
+}
+
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding-top: var(--space-5);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+/* ---- page headers on interior pages ---------------------------------- */
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: clamp(1.75rem, 4vw, 3rem);
+}
+
+.page-head h1 {
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  margin: 0 0 var(--space-3);
+}
+
+.page-head p {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  max-width: 56ch;
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .hero-title {
+    font-size: clamp(2.5rem, 12vw, 4.5rem);
+  }
+  .stat-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stat:nth-child(2) {
+    border-right: none;
+  }
+  .stat:nth-child(1),
+  .stat:nth-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+  .flow {
+    grid-template-columns: 1fr;
+  }
+  .flow-step {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding-inline: 0;
+  }
+  .flow-step:last-child {
+    border-bottom: none;
+  }
+  .hero-frame {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero-title {
+    font-size: clamp(2.125rem, 13vw, 3.25rem);
+    letter-spacing: -0.035em;
+  }
+  .hero-cats {
+    gap: var(--space-4);
+  }
+  .stat-strip {
+    grid-template-columns: 1fr;
+  }
+  .stat {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .stat:last-child {
+    border-bottom: none;
+  }
+}
+
+/* ---- cinematic intro -------------------------------------------------- */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  animation: intro-in 420ms var(--ease-out) both;
+}
+
+.intro-leaving {
+  animation: intro-out 420ms var(--ease) both;
+  pointer-events: none;
+}
+
+@keyframes intro-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.intro-stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+}
+
+.intro-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: var(--surface);
+}
+
+.intro-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) clamp(1.25rem, 4vw, 3.5rem);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.intro-wordmark {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.intro-skip {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.intro-skip:hover {
+  border-color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .intro-media {
+    object-fit: contain;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro-leaving {
+    animation: none;
+  }
+}
+
+/* ---- announcement bar ------------------------------------------------ */
+
+.announce {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.announce-inner {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.announce-label {
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+/* ---- music listing: ruled rows, like a printed tracklist ------------ */
+
+.music-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.music-row {
+  display: grid;
+  grid-template-columns: 2.5rem 64px minmax(0, 1fr) repeat(2, minmax(0, 0.5fr)) 4rem 6rem 9rem;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+  transition: background-color var(--dur-fast) var(--ease);
+}
+
+.music-row:hover {
+  background: var(--surface-sunken);
+}
+
+.music-index {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.music-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.music-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-title:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.music-artist {
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.music-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-meta-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.music-state {
+  justify-self: end;
+}
+
+/* ---- editorial artist grid: asymmetric, image-led ------------------- */
+
+.editorial-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 3rem);
+}
+
+.editorial-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+
+.editorial-tile:hover {
+  text-decoration: none;
+}
+
+.editorial-tile:hover .editorial-portrait > * {
+  transform: scale(1.03);
+}
+
+.editorial-portrait {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+}
+
+.editorial-portrait img,
+.editorial-initial {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 900ms var(--ease-out);
+}
+
+.editorial-initial {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 7rem);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  color: var(--text-muted);
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 14px,
+      color-mix(in srgb, var(--border) 55%, transparent) 14px 15px
+    ),
+    var(--surface-sunken);
+}
+
+/* The second tile sits lower, so the grid reads like a magazine spread. */
+.editorial-tile:nth-child(even) {
+  margin-top: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.editorial-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.6vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  margin: 0;
+}
+
+.editorial-meta {
+  display: flex;
+  gap: var(--space-3);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.editorial-link {
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.editorial-tile:hover .editorial-link {
+  color: var(--text);
+}
+
+@media (max-width: 1080px) {
+  .music-row {
+    grid-template-columns: 2rem 48px minmax(0, 1fr) 5.5rem 7.5rem;
+  }
+  .music-row .music-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .music-row {
+    grid-template-columns: 2rem 44px minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+  .music-state {
+    display: none;
+  }
+  .editorial-grid {
+    grid-template-columns: 1fr;
+  }
+  .editorial-tile:nth-child(even) {
+    margin-top: 0;
+  }
+  .editorial-tile:nth-child(4n + 2),
+  .editorial-tile:nth-child(4n + 3) {
+    margin-top: 0;
+  }
+}

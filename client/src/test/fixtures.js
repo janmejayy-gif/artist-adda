@@ -250,6 +250,13 @@ const ROUTES = {
   '/discover/songs': { items: [submissionSummary], pagination: pagination() },
   '/discover/labels': { items: [labelPublic] },
   '/discover/artists': { items: [artistPublic] },
+  '/discover/featured-artists': {
+    items: [
+      { id: 'feat-1', name: 'Madhur Sharma', role: 'Singer-Songwriter', note: '', isPlaceholder: false, profileId: null, genres: [], city: '', avatarUrl: null },
+      { id: 'feat-2', name: 'Janmejay Tiwari', role: 'Producer & Director', note: '', isPlaceholder: false, profileId: null, genres: [], city: '', avatarUrl: null },
+      { id: 'feat-3', name: 'Next Big Sound', role: 'Multi-Genre Creator', note: 'Open slot reserved for the next curated artist.', isPlaceholder: true, profileId: null, genres: [], city: '', avatarUrl: null },
+    ],
+  },
   '/artists/me': { profile: artistPublic, completeness: 75 },
   '/artists/artist-1': { profile: artistPublic, submissions: [submissionSummary], stats: { songs: 1, genres: 2 } },
   '/artists': { items: [artistPublic], pagination: pagination() },

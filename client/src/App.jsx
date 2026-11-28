@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import IntroVideo, { hasSeenIntro } from './components/IntroVideo.jsx';
 import Landing from './pages/Landing.jsx';
 import HowItWorks from './pages/HowItWorks.jsx';
 import Discover from './pages/Discover.jsx';
@@ -43,10 +44,33 @@ function ScrollToTop() {
   return null;
 }
 
+const reducedMotion = () => {
+  try {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Shows the cinematic intro once per browser session, on the landing page only.
+ * Visitors who ask for reduced motion never see it.
+ */
+function IntroGate() {
+  const { pathname } = useLocation();
+  const [show, setShow] = useState(
+    () => pathname === '/' && !hasSeenIntro() && !reducedMotion(),
+  );
+
+  if (!show) return null;
+  return <IntroVideo onDone={() => setShow(false)} />;
+}
+
 export default function App() {
   return (
     <>
       <ScrollToTop />
+      <IntroGate />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Landing />} />

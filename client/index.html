@@ -3,19 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Artist Adda — where independent music meets the people who sign it</title>
+    <title>Artist Adda — where independent voices find their stage</title>
     <meta
       name="description"
       content="Artist Adda is the marketplace where independent artists submit original songs and verified record labels discover, review and license them."
     />
-    <meta name="theme-color" content="#0f0d10" />
+    <meta name="theme-color" content="#f8f8f6" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/design-tokens.css" />
+    <script>
+      /*
+        Resolve the theme before first paint. Light is the default; a stored
+        choice wins, otherwise the OS preference is followed. Inline on purpose:
+        any delay here is a visible flash of the wrong theme.
+      */
+      (function () {
+        try {
+          var stored = localStorage.getItem('artist-adda.theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e0e0d' : '#f8f8f6');
+        } catch (error) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

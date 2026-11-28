@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../context/AuthContext.jsx';
 import { ToastProvider } from '../context/ToastContext.jsx';
+import { ThemeProvider } from '../context/ThemeContext.jsx';
 import { mockApi, sessionFor } from './fixtures.js';
 import Layout from '../components/Layout.jsx';
 
@@ -20,13 +21,15 @@ import NotFound from '../pages/NotFound.jsx';
 function renderPage(element, { route = '/', path = '*' } = {}) {
   return render(
     <MemoryRouter initialEntries={[route]}>
-      <ToastProvider>
-        <AuthProvider>
-          <Routes>
-            <Route path={path} element={element} />
-          </Routes>
-        </AuthProvider>
-      </ToastProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <Routes>
+              <Route path={path} element={element} />
+            </Routes>
+          </AuthProvider>
+        </ToastProvider>
+      </ThemeProvider>
     </MemoryRouter>,
   );
 }
@@ -36,17 +39,45 @@ beforeEach(() => {
 });
 
 describe('public pages render without crashing', () => {
-  it('renders the landing page with live stats and the submission ledger', async () => {
+  it('renders the editorial landing page with live figures and the public tracklist', async () => {
     mockApi();
     renderPage(<Landing />);
+
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/unsigned songs/i);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/independent voices/i);
     });
-    expect(screen.getByText(/public submission ledger/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/extraordinary/i);
+
+    // Category rail: ARTISTS / MUSIC / LABELS
+    const explore = screen.getByRole('navigation', { name: /explore/i });
+    expect(explore).toHaveTextContent(/artists/i);
+    expect(explore).toHaveTextContent(/music/i);
+    expect(explore).toHaveTextContent(/labels/i);
+
+    // The public tracklist is a ruled list of real submissions.
     await waitFor(() => {
       expect(screen.getAllByText('Monsoon Letters').length).toBeGreaterThan(0);
     });
-    expect(screen.getAllByText('1').length).toBeGreaterThan(0);
+    expect(screen.getByText(/songs artists chose to list publicly/i)).toBeInTheDocument();
+    // Real ledger figures, not invented ones.
+    expect(screen.getByText(/artists on the adda/i)).toBeInTheDocument();
+  });
+
+  it('shows the curated featured artists and marks the placeholder slot honestly', async () => {
+    mockApi();
+    renderPage(<Landing />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Madhur Sharma')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Singer-Songwriter')).toBeInTheDocument();
+    expect(screen.getByText('Janmejay Tiwari')).toBeInTheDocument();
+    expect(screen.getByText('Producer & Director')).toBeInTheDocument();
+
+    // The placeholder is visibly labelled rather than presented as a real artist.
+    expect(screen.getByText('Next Big Sound')).toBeInTheDocument();
+    expect(screen.getAllByText(/open slot/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/no invented numbers/i)).toBeInTheDocument();
   });
 
   it('renders the discovery catalogue', async () => {
@@ -130,15 +161,17 @@ describe('public pages render without crashing', () => {
     mockApi({ '/auth/me': sessionFor('artist') });
     render(
       <MemoryRouter initialEntries={['/']}>
-        <ToastProvider>
-          <AuthProvider>
-            <Routes>
-              <Route element={<Layout />}>
-                <Route index element={<Landing />} />
-              </Route>
-            </Routes>
-          </AuthProvider>
-        </ToastProvider>
+        <ThemeProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route index element={<Landing />} />
+                </Route>
+              </Routes>
+            </AuthProvider>
+          </ToastProvider>
+        </ThemeProvider>
       </MemoryRouter>,
     );
     await waitFor(

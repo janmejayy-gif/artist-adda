@@ -4,6 +4,7 @@ import { api, clearToken } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { dashboardPath } from '../lib/format.js';
 import { Avatar } from './ui.jsx';
+import { ThemeToggle } from './ThemeToggle.jsx';
 import {
   BellIcon,
   ChevronDownIcon,
@@ -208,6 +209,7 @@ export function Layout() {
           </nav>
 
           <div className="nav-actions">
+            <ThemeToggle />
             {auth.isAuthenticated ? (
               <>
                 <Link to="/messages" className="nav-bell" aria-label="Messages">
@@ -274,6 +276,7 @@ export function Layout() {
                   Sign out
                 </button>
               )}
+              <ThemeToggle className="theme-toggle-block" />
             </nav>
           </div>
         ) : null}

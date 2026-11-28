@@ -52,7 +52,7 @@ function parseTokens(block) {
 }
 
 const darkTokens = parseTokens(blockAfter(':root {'));
-const lightTokens = parseTokens(blockAfter('@media (prefers-color-scheme: light)'));
+const lightTokens = parseTokens(blockAfter('[data-theme="dark"]'));
 
 /* ---------- colour maths ---------- */
 
@@ -126,8 +126,8 @@ const AA_NORMAL = 4.5;
 const AA_LARGE = 3;
 
 const THEMES = [
-  { name: 'dark', tokens: darkTokens },
-  { name: 'light', tokens: lightTokens },
+  { name: 'light', tokens: darkTokens },
+  { name: 'dark', tokens: lightTokens },
 ];
 
 /** Pairs the app actually puts on screen, as [foreground, background, min]. */
@@ -170,7 +170,7 @@ describe.each(THEMES)('contrast ($name theme)', ({ tokens }) => {
 
 describe('token file sanity', () => {
   it('defines the same token names in both themes', () => {
-    const TYPE_SCALE = /^--text-(xs|sm|base|md|lg|xl|2xl|3xl|4xl|5xl)$/;
+    const TYPE_SCALE = /^--text-(xs|sm|base|md|lg|xl|2xl|3xl|4xl|5xl|mega)$/;
     const colourTokens = (tokens) =>
       Object.keys(tokens)
         .filter(
@@ -185,9 +185,10 @@ describe('token file sanity', () => {
     expect(colourTokens(lightTokens)).toEqual(colourTokens(darkTokens));
   });
 
-  it('declares a colour scheme per theme', () => {
-    expect(css).toMatch(/color-scheme:\s*dark/);
-    expect(css).toMatch(/color-scheme:\s*light/);
+  it('declares a colour scheme for each theme', () => {
+    // Light is the default on :root; dark is opted into via [data-theme].
+    expect(css).toMatch(/:root\s*\{[^}]*color-scheme:\s*light/s);
+    expect(css).toMatch(/\[data-theme="dark"\][^}]*color-scheme:\s*dark/s);
   });
 });
 
