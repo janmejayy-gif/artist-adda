@@ -223,6 +223,141 @@ not scaffolded.
 
 ---
 
+## Phase 18 — Editorial redesign, theme toggle, intro video, curated artists
+
+Resumed from the exact point the previous session stopped: the token rewrite,
+`ThemeContext.jsx` and `index.html` were written but `main.jsx` was never wired, so
+the theme system was inert and there was **no visible toggle at all**.
+
+### Light/dark toggle (the critical bug) — fixed
+
+| Requirement | Implementation |
+| --- | --- |
+| Visible control in the header | `ThemeToggle` sits in `.nav-actions` on every page, and again in the mobile menu |
+| Recognisable icon + label | Sun icon (currently dark) / moon (currently light); the label names the mode you switch **to** |
+| Accessible | `aria-pressed`, `aria-label="Switch to light/dark mode"`, `title` tooltip |
+| One click, no reload | `ThemeProvider` sets `data-theme` on `<html>`; all tokens swap at once |
+| Persists | `localStorage['artist-adda.theme']` |
+| System preference first visit | `resolveTheme()` falls back to `prefers-color-scheme`, and keeps following it until the visitor chooses |
+| No flash | Inline boot script in `index.html` sets `data-theme` before first paint; `theme-color` meta also updates |
+| Default is ambient white | `:root` is now the light palette; dark is an opt-in `[data-theme="dark"]` block |
+
+Both directions are covered by `client/src/test/theme-toggle.test.jsx` (11 tests),
+including dark → light, persistence across a remount (refresh) and across route
+changes.
+
+### Editorial design system
+
+`client/public/design-tokens.css` rewritten to the chosen direction: warm ambient
+white `#f8f8f6`, ink `#171717`, hairline borders `#e6e6e3`, near-square radii,
+ambient-only shadows. Space Grotesk for display, Inter for body, IBM Plex Mono for
+data. Type scale extended to `--text-mega` for the oversized hero. Every existing
+class name was preserved so all 30+ pages keep working; a new **editorial layer** at
+the end of `app.css` re-expresses nav, hero, sections, artist/music listings, genre
+rail and footer as ruled, spacious, image-led layouts.
+
+One real break was caught and fixed: the rewrite dropped `--shell-pad`, which
+`app.css` uses for page gutters. A token audit script now confirms both the
+stylesheet and the JSX reference no undefined custom properties.
+
+`--text-muted` is `#6b6b6b`, not the specified `#737373`: #737373 measures 4.19:1 on
+the sunken surface, below AA. The automated contrast test enforces this.
+
+### Landing page
+
+Masthead rule, oversized uppercase hero (“Independent voices. Extraordinary music.”),
+editorial image band with caption, `ARTISTS / MUSIC / LABELS` category rail with real
+counts, ruled stat strip, position statement, three-step process, the public
+catalogue as a numbered tracklist with hairlines, genre rail, artists, labels, CTA.
+Every figure is fetched from the API; nothing is hardcoded.
+
+### Curated featured artists (adapted from the uploaded archive)
+
+New `FeaturedArtist` model, admin-curatable, seeded idempotently, exposed at
+`GET /api/discover/featured-artists` and rendered as an editorial grid.
+
+- Preserves the supplied names and roles verbatim: **Madhur Sharma —
+  Singer-Songwriter**, **Janmejay Tiwari — Producer & Director**.
+- **Next Big Sound — Multi-Genre Creator** is stored with `isPlaceholder: true` and
+  rendered with a visible “Open slot” marker so it can never read as a real member.
+- No biography, follower count, stream total, award or social link is invented. A
+  test asserts those keys never appear in the payload.
+- The archive's `via.placeholder.com` image URLs were **not** copied; tiles use a
+  typographic initial over a hatched panel until authentic portraits are supplied.
+
+### Actual introductory video — delivered and verified
+
+`client/public/videos/artist-adda-intro.mp4` — a real, playable file rendered with
+ffmpeg from 360 original Pillow-generated frames (no stock footage, no third-party
+imagery, no audio track).
+
+| Property | Verified value |
+| --- | --- |
+| Path | `client/public/videos/artist-adda-intro.mp4` |
+| Container / codec | MP4 / H.264 (High), `yuv420p` |
+| Duration | 12.000 s exactly (360 frames @ 30 fps) |
+| Resolution | 1920 × 1080 |
+| Size | 506 kB |
+| Audio | none (silent by design — nothing can autoplay sound) |
+| Poster | `client/public/videos/artist-adda-intro-poster.jpg` |
+| Reproducible | `python3 client/scripts/render-intro.py` |
+
+Served correctly from the production build: `Content-Type: video/mp4`,
+`Accept-Ranges: bytes`, and a `Range: bytes=0-1023` request returns
+`206 Partial Content` with the right `Content-Range`, so seeking works.
+
+Behaviour: real `<video>` element, muted + `playsInline`, Skip Intro always visible,
+Escape skips, plays once per browser **session** (`sessionStorage`), never on deep
+links, skipped entirely under `prefers-reduced-motion`, falls back to the poster if
+the file fails, and has a 14 s safety timeout so a stall can never trap the visitor.
+
+### Test results in this session
+
+| Suite | Result |
+| --- | --- |
+| API (`cd server && npm test`) | **98 passed, 0 failed** |
+| UI (`cd client && npm test`) | **147 passed, 0 failed** |
+| Production build | succeeds (394 kB JS / 46 kB CSS) |
+| Video over HTTP | `video/mp4`, `206` on range requests |
+
+---
+
+## Remaining issues & next steps (documented, not hidden)
+
+1. **GitHub push was not possible.** There is **no git remote configured** in this
+   clone, `gh` is not installed, and no credentials are available here. All work is
+   committed locally on `main`; pushing needs
+   `git remote add origin https://github.com/janmejayy-gif/Adda-Artist-.git` and
+   `git push -u origin main` from an authenticated machine. Nothing was force-pushed
+   or rewritten.
+2. **ZIP content partially integrated.** Released and verified: the three curated
+   featured artists. **Not yet adapted**: the Web Audio piano login, the password
+   strength meter on signup, and the forgot-password flow. The forgot-password item
+   is deliberate — a real reset needs expiring single-use tokens plus SMTP, and
+   faking it would be worse than omitting it.
+3. **AI assistant is not implemented.** Doing it honestly needs a server-side
+   provider key (`AI_API_KEY`) with a route, rate limit and input validation. No key
+   is configured in this environment, so anything built would be a static responder —
+   which the brief explicitly says not to pass off as AI.
+4. **Browser-console verification is still impossible** in this environment; visual
+   QA remains jsdom + the automated contrast/structure audit + HTTP serving checks.
+5. Object storage, real SMTP delivery, real-time messaging, in-process rate limits,
+   no payment accounting, and regex search all remain as previously documented.
+6. **Two product decisions still open:** one label rejecting moves the *global*
+   submission status to `REJECTED` (hiding it from other labels), and a signed
+   agreement closes the submission so the signing label loses audio access.
+
+### Closed since the previous report
+
+- ~~No visible light/dark toggle~~ — added to the header on every page, both
+  directions tested.
+- ~~No actual intro video~~ — real 12 s H.264 MP4 rendered, verified and served with
+  range support.
+- ~~Landing page not yet editorial~~ — rebuilt in the selected direction.
+- ~~No curated featured artists~~ — database-backed and seeded.
+
+---
+
 ## Remaining issues & next steps (documented, not hidden)
 
 1. **Browser-console verification is still not possible.** The integrated browser tool is

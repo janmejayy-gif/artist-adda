@@ -9,6 +9,7 @@ import Submission from '../models/Submission.js';
 import Song from '../models/Song.js';
 import ArtistProfile from '../models/ArtistProfile.js';
 import LabelProfile from '../models/LabelProfile.js';
+import FeaturedArtist from '../models/FeaturedArtist.js';
 import User from '../models/User.js';
 import {
   GENRES,
@@ -211,8 +212,39 @@ router.get(
   }),
 );
 
-/** Verified labels, presented as the platform's demand side. */
+/**
+ * Platform-curated featured artists.
+ *
+ * Deliberately returns only curated fields: no biographies, follower counts or
+ * streaming figures are invented for these entries. A placeholder slot says so.
+ */
 router.get(
+  '/featured-artists',
+  asyncHandler(async (_req, res) => {
+    const entries = await FeaturedArtist.find({ active: true })
+      .sort({ order: 1, createdAt: 1 })
+      .limit(12)
+      .populate('profile', 'stageName genres city avatarUrl')
+      .lean();
+
+    res.json({
+      items: entries.map((entry) => ({
+        id: String(entry._id),
+        name: entry.name,
+        role: entry.role || '',
+        note: entry.note || '',
+        isPlaceholder: Boolean(entry.isPlaceholder),
+        // Only a real profile can be navigated to; curated-only entries cannot.
+        profileId: entry.profile?._id ? String(entry.profile._id) : null,
+        genres: entry.profile?.genres || [],
+        city: entry.profile?.city || '',
+        avatarUrl: entry.profile?.avatarUrl || null,
+      })),
+    });
+  }),
+);
+
+/** Verified labels, presented as the platform's demand side. */router.get(
   '/labels',
   asyncHandler(async (_req, res) => {
     const labels = await LabelProfile.find({ verified: true })

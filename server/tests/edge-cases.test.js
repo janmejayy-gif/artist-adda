@@ -274,6 +274,58 @@ describe('analytics accuracy', () => {
   });
 });
 
+describe('curated featured artists', () => {
+  it('returns curated entries with only the fields the platform actually holds', async () => {
+    const FeaturedArtist = (await import('../src/models/FeaturedArtist.js')).default;
+    await FeaturedArtist.deleteMany({});
+    await FeaturedArtist.create([
+      { name: 'Madhur Sharma', role: 'Singer-Songwriter', order: 0 },
+      { name: 'Janmejay Tiwari', role: 'Producer & Director', order: 1 },
+      {
+        name: 'Next Big Sound',
+        role: 'Multi-Genre Creator',
+        order: 2,
+        isPlaceholder: true,
+      },
+    ]);
+
+    const res = await state.request.get('/api/discover/featured-artists');
+    assert.equal(res.status, 200);
+    assert.equal(res.body.items.length, 3);
+
+    const [first, second, third] = res.body.items;
+    assert.equal(first.name, 'Madhur Sharma');
+    assert.equal(first.role, 'Singer-Songwriter');
+    assert.equal(second.name, 'Janmejay Tiwari');
+    assert.equal(second.role, 'Producer & Director');
+    assert.equal(third.name, 'Next Big Sound');
+    // A layout slot is flagged, never presented as a verified real artist.
+    assert.equal(third.isPlaceholder, true);
+
+    // The endpoint must not manufacture biography or performance figures.
+    const payload = JSON.stringify(res.body);
+    for (const invented of ['followers', 'monthlyListeners', 'streams', 'awards', 'bio']) {
+      assert.equal(payload.includes(invented), false);
+    }
+  });
+
+  it('hides entries that are no longer active', async () => {
+    const FeaturedArtist = (await import('../src/models/FeaturedArtist.js')).default;
+    await FeaturedArtist.deleteMany({});
+    await FeaturedArtist.create([
+      { name: 'Visible', role: 'Artist', order: 0 },
+      { name: 'Retired', role: 'Artist', order: 1, active: false },
+    ]);
+
+    const res = await state.request.get('/api/discover/featured-artists');
+    assert.equal(res.status, 200);
+    assert.deepEqual(
+      res.body.items.map((item) => item.name),
+      ['Visible'],
+    );
+  });
+});
+
 describe('pagination and limits', () => {
   it('clamps an oversized limit instead of returning everything', async () => {
     const res = await state.request.get('/api/notifications?limit=100000').set(auth(artistA.token));

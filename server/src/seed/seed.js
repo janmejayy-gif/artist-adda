@@ -17,6 +17,7 @@ import User from '../models/User.js';
 import ArtistProfile from '../models/ArtistProfile.js';
 import LabelProfile from '../models/LabelProfile.js';
 import PlatformSetting, { DEFAULT_SETTINGS } from '../models/PlatformSetting.js';
+import FeaturedArtist from '../models/FeaturedArtist.js';
 import { ROLES, USER_STATUS } from '../config/constants.js';
 import { invalidateSettingsCache } from '../services/settings.js';
 
@@ -109,11 +110,37 @@ async function ensureDemoData() {
   }
 }
 
+async function ensureFeaturedArtists() {
+  // Curated editorial entries carried over from the project's own artist sheet.
+  // Names and role descriptions are preserved verbatim; nothing else is invented.
+  const entries = [
+    { name: 'Madhur Sharma', role: 'Singer-Songwriter', order: 0, isPlaceholder: false },
+    { name: 'Janmejay Tiwari', role: 'Producer & Director', order: 1, isPlaceholder: false },
+    {
+      name: 'Next Big Sound',
+      role: 'Multi-Genre Creator',
+      note: 'Open slot reserved for the next curated artist.',
+      order: 2,
+      isPlaceholder: true,
+    },
+  ];
+
+  for (const entry of entries) {
+    await FeaturedArtist.updateOne(
+      { name: entry.name },
+      { $setOnInsert: entry },
+      { upsert: true },
+    );
+  }
+  console.log(`[seed] featured artists ready (${entries.length})`);
+}
+
 async function run() {
   ensureUploadDirs();
   await connectDatabase();
   await ensureSettings();
   await ensureAdmin();
+  await ensureFeaturedArtists();
   await ensureDemoData();
   await disconnectDatabase();
   console.log('[seed] done');
