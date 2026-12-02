@@ -24,7 +24,7 @@ export default function HowItWorks() {
       <div className="split mt-8">
         <div>
           <h2>For artists</h2>
-          <ol className="timeline mt-6" style={{ marginLeft: '0.25rem' }}>
+          <ol className="timeline mt-6">
             <li className="timeline-item is-current">
               <p className="timeline-title">1. Create your account and artist profile</p>
               <p className="timeline-note">
