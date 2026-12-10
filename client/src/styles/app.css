@@ -340,26 +340,11 @@
   position: relative;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
-  background:
-    radial-gradient(circle at 78% 12%, var(--accent-soft), transparent 46%),
-    radial-gradient(circle at 12% 92%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 40%),
-    var(--surface);
+  background: var(--surface);
 }
 
 .hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0,
-    transparent calc(100% / 12 - 1px),
-    color-mix(in srgb, var(--border) 60%, transparent) calc(100% / 12 - 1px),
-    transparent calc(100% / 12)
-  );
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent 65%);
+  display: none;
 }
 
 .hero-inner {
@@ -704,7 +689,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 2px;
-  background: linear-gradient(90deg, var(--accent-line), transparent 70%);
+  background: var(--accent-line);
   opacity: 0;
   transition: opacity var(--dur) var(--ease);
 }
@@ -813,9 +798,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background:
-    radial-gradient(circle at 30% 25%, var(--accent-soft), transparent 60%),
-    var(--surface-overlay);
+  background: var(--surface-overlay);
   color: var(--accent);
   font-family: var(--font-display);
   font-size: 1.125rem;
@@ -1143,7 +1126,7 @@
 .bar {
   width: 100%;
   max-width: 46px;
-  background: linear-gradient(180deg, var(--accent), var(--accent-pressed));
+  background: var(--accent);
   border-radius: 2px 2px 0 0;
   min-height: 3px;
   transition: height var(--dur-slow) var(--ease);
@@ -2380,8 +2363,8 @@
   font-size: 0.625rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #fff;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
+  color: var(--text-muted);
+  background: var(--surface-raised);
 }
 
 /* ---- stat strip as a ruled ledger row --------------------------------- */
@@ -2956,13 +2939,7 @@
   font-weight: 500;
   letter-spacing: -0.05em;
   color: var(--text-muted);
-  background:
-    repeating-linear-gradient(
-      135deg,
-      transparent 0 14px,
-      color-mix(in srgb, var(--border) 55%, transparent) 14px 15px
-    ),
-    var(--surface-sunken);
+  background: var(--surface-sunken);
 }
 
 /* The second tile sits lower, so the grid reads like a magazine spread. */
@@ -3236,17 +3213,7 @@ body {
   max-width: 680px;
   margin: 0 0 var(--space-300);
   text-wrap: balance;
-  background: linear-gradient(90deg, #000000 0%, #666666 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-[data-theme="dark"] .hero-title {
-  background: linear-gradient(90deg, #ffffff 0%, #9b9b9b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--text);
 }
 
 .hero-lede {

@@ -18,29 +18,26 @@
 :root {
   color-scheme: light;
 
-  /* ---- paper & ink ---- */
-  --surface: #f8f8f6;
-  --surface-raised: #ffffff;
-  --surface-sunken: #f1f1ee;
-  --surface-overlay: #ffffff;
+  /* ---- warm paper & charcoal ink ---- */
+  --surface: #f7f4ee;
+  --surface-raised: #fdfbf7;
+  --surface-sunken: #efe9df;
+  --surface-overlay: #fdfbf7;
 
-  --border: #e6e6e3;
-  --border-strong: #d3d3ce;
+  --border: #e3dcd0;
+  --border-strong: #cfc5b4;
 
-  --text: #171717;
-  /* #737373 is the intended secondary grey but measures 4.19:1 on the sunken
-     surface, under AA for normal text; #6b6b6b passes on all three surfaces. */
-  --text-muted: #6b6b6b;
-  --text-inverse: #ffffff;
+  --text: #1f1b16;
+  --text-muted: #5e554a;
+  --text-inverse: #fdfbf7;
 
-  /* The accent is ink itself: this is a monochrome editorial system, so the
-     "brand colour" is typographic weight and rule lines, not a hue. */
-  --accent: #171717;
-  --accent-hover: #000000;
-  --accent-pressed: #000000;
+  /* One restrained studio-amber accent used for primary actions and key signals. */
+  --accent: #9a3412;
+  --accent-hover: #7c2d12;
+  --accent-pressed: #6c2710;
   --accent-contrast: #ffffff;
-  --accent-soft: #f1f1ee;
-  --accent-line: #e6e6e3;
+  --accent-soft: #f5ede3;
+  --accent-line: #e6d5c3;
 
   /* ---- status: restrained, only where meaning requires a hue ---- */
   --success: #1e6b47;
@@ -138,24 +135,24 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --surface: #000000;
-  --surface-raised: #181818;
-  --surface-sunken: #131209;
-  --surface-overlay: #1F1F1F;
+  --surface: #12110f;
+  --surface-raised: #1c1a18;
+  --surface-sunken: #0f0e0c;
+  --surface-overlay: #24211e;
 
-  --border: #272727;
-  --border-strong: #313131;
+  --border: #2c2824;
+  --border-strong: #3d3731;
 
-  --text: #f2f2ef;
-  --text-muted: #9b9b9b;
-  --text-inverse: #000000;
+  --text: #efe9de;
+  --text-muted: #aaa398;
+  --text-inverse: #12110f;
 
-  --accent: #f2f2ef;
-  --accent-hover: #ffffff;
-  --accent-pressed: #deded9;
-  --accent-contrast: #000000;
-  --accent-soft: #272727;
-  --accent-line: #313131;
+  --accent: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-pressed: #d97706;
+  --accent-contrast: #12110f;
+  --accent-soft: #282118;
+  --accent-line: #443522;
 
   --success: #7cc39c;
   --success-soft: #14211b;

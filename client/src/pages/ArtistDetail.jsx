@@ -69,7 +69,7 @@ export default function ArtistDetail() {
           height: 180,
           background: profile.coverUrl
             ? `center/cover url(${profile.coverUrl})`
-            : 'radial-gradient(circle at 20% 20%, var(--accent-soft), transparent 55%), var(--surface-sunken)',
+            : 'var(--surface-sunken)',
           borderBottom: '1px solid var(--border)',
         }}
         aria-hidden="true"
