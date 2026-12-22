@@ -47,7 +47,7 @@ export default function ArtistDashboard() {
       <div className="page-head">
         <div>
           <span className="eyebrow">Artist workspace</span>
-          <h1>Good to see you, {auth.artist?.stageName || auth.user?.name}</h1>
+          <h1>{auth.artist?.stageName || auth.user?.name}</h1>
           <p>
             Everything a label can act on lives here. Your catalogue, its review status, and the signals
             coming back.

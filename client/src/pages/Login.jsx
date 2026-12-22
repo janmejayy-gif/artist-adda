@@ -42,7 +42,7 @@ export default function Login() {
           <span className="eyebrow">Sign in</span>
           <h1>Back to the desk</h1>
           <p className="text-sm text-muted mb-6">
-            Artists, labels and platform staff use the same door — you land on the workspace that belongs to
+            Artists, labels and platform staff use the same door, landing on the workspace that belongs to
             your account.
           </p>
 

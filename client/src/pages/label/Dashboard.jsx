@@ -65,7 +65,7 @@ export default function LabelDashboard() {
           <p>
             {profile.verified
               ? 'Verified. You can stream submissions, shortlist privately and send proposals.'
-              : 'Verification pending — complete your profile and upload a document to unlock audio.'}
+              : 'Verification pending. Complete your profile and upload a document to unlock audio.'}
           </p>
         </div>
         <div className="page-head-actions">
@@ -82,7 +82,7 @@ export default function LabelDashboard() {
         <div className="alert alert-warning">
           <ShieldIcon />
           <div className="flex-1">
-            <strong>Audio is locked until verification is complete.</strong>
+            <strong>Audio is locked until verification is complete</strong>
             <p className="text-sm" style={{ margin: '0.25rem 0 0' }}>
               {profile.verificationNote || 'Upload a document that shows you represent this label.'}
             </p>

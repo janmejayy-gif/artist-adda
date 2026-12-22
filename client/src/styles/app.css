@@ -3463,3 +3463,327 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ---- Listening Room Preview (replaces static hero poster) --------------- */
+
+.hero-frame.listening-room {
+  aspect-ratio: auto;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+}
+
+.listening-room-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunken);
+}
+
+.listening-room-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.listening-room-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.listening-room-tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  padding: var(--space-25) var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+}
+
+.listening-room-rights {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.listening-room-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.listening-room-player {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.listening-room-track-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.listening-room-play {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.listening-room-play:hover {
+  background: var(--accent-hover);
+}
+
+.listening-room-play:active {
+  transform: scale(0.98);
+}
+
+.listening-room-play:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.listening-room-track-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.listening-room-track-name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.listening-room-track-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: var(--space-25);
+}
+
+.listening-room-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.listening-room-bars {
+  display: grid;
+  grid-template-columns: repeat(32, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-1);
+  height: 64px;
+  padding-top: var(--space-2);
+}
+
+.listening-room-bar {
+  width: 100%;
+  border-radius: 2px;
+  background: var(--border-strong);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.listening-room-bar.is-played {
+  background: var(--accent);
+}
+
+.listening-room-trail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.listening-room-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.listening-room-step-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.listening-room-step-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 20px;
+}
+
+.listening-room-step-note {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 16px;
+}
+
+@media (max-width: 860px) {
+  .listening-room-body {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .listening-room-bars {
+    gap: 2px;
+    height: 48px;
+  }
+  .listening-room-time {
+    display: none;
+  }
+}
+
+
+/* =========================================================================
+   Unslop + UI/UX Pro Max Craft Pass
+   - Grounded full-width sticky header (never overlaps content)
+   - Sentence case everywhere, >= 12px readable labels, tabular-nums
+   - >= 40px touch targets, visible focus rings, no hover:scale on images
+   ========================================================================= */
+
+.nav {
+  position: sticky;
+  top: 0;
+  margin-inline: 0;
+  width: 100%;
+  max-width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.nav-inner {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding-inline: var(--shell-pad);
+  height: 60px;
+  gap: var(--space-4);
+}
+
+.brand {
+  text-transform: none;
+  letter-spacing: -0.02em;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.nav-bell,
+.user-menu-trigger,
+.mobile-toggle {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.nav-bell:focus-visible,
+.user-menu-trigger:focus-visible,
+.mobile-toggle:focus-visible,
+.nav-link:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sentence case & readable >= 12px sizing for labels, stats, metrics, and meta */
+.eyebrow,
+.section-index,
+.stat-label,
+.metric-label,
+.hero-cat,
+.editorial-link,
+.footer h4,
+.theme-toggle,
+.intro-skip,
+.artist-sub,
+.announce-label,
+.flow-num {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: var(--text-xs);
+  line-height: 16px;
+}
+
+/* Tabular figures on all numeric readouts */
+.metric-value,
+.bar-value,
+.stat-value,
+.hero-cat-count,
+.distribution .mono,
+.music-meta-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Remove hover:scale and translateY jumps on images and cards */
+.hero-frame img,
+.hero-frame:hover img,
+.editorial-tile:hover .editorial-portrait img,
+.song-cover-lg:hover {
+  transform: none;
+}
+
+.artist-card:hover {
+  transform: none;
+  border-color: var(--border-strong);
+  background: var(--surface-overlay);
+}
+
+.reveal-section {
+  transform: translateY(var(--space-3));
+  transition:
+    opacity 320ms var(--ease),
+    transform 320ms var(--ease);
+}
+
+@media (max-width: 900px) {
+  .nav {
+    width: 100%;
+  }
+}

@@ -52,7 +52,7 @@ describe('artist workspace', () => {
   it('renders the dashboard with real metrics and the catalogue', async () => {
     renderAs('artist', <ArtistDashboard />, { route: '/artist' });
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/good to see you, meera rao/i);
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/meera rao/i);
     });
     expect(screen.getByText(/label views/i)).toBeInTheDocument();
     await waitFor(() => {

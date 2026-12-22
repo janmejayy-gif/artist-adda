@@ -25,7 +25,7 @@ export default function AdminOverview() {
         <div>
           <span className="eyebrow">Platform overview</span>
           <h1>The state of the adda</h1>
-          <p>Everything here is computed from the database — no estimated or placeholder figures.</p>
+          <p>Everything here is computed from the database, with no estimated or placeholder figures.</p>
         </div>
         {data ? (
           <div className="page-head-actions">

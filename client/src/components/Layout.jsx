@@ -139,6 +139,7 @@ export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [footerQuery, setFooterQuery] = useState('');
 
   useEffect(() => {
     setMobileOpen(false);
@@ -199,11 +200,6 @@ export function Layout() {
                 className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
               >
                 {item.label}
-                {item.label === 'Messages' && unreadMessages > 0 ? (
-                  <span className="pill-count" style={{ marginLeft: 6 }}>
-                    {unreadMessages}
-                  </span>
-                ) : null}
               </NavLink>
             ))}
           </nav>
@@ -244,43 +240,65 @@ export function Layout() {
               onClick={() => setMobileOpen((value) => !value)}
             >
               <span className="visually-hidden">Toggle navigation</span>
-              {mobileOpen ? <CloseIcon /> : <MenuIcon />}
+              <span className="mobile-toggle-lines" aria-hidden="true">
+                <span className="mobile-toggle-line mobile-toggle-line-top" />
+                <span className="mobile-toggle-line mobile-toggle-line-bottom" />
+              </span>
             </button>
           </div>
         </div>
-
-        {mobileOpen ? (
-          <div className="container" id="mobile-menu">
-            <nav className="mobile-menu" aria-label="Mobile">
-              {items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-              {!auth.isAuthenticated ? (
-                <>
-                  <NavLink to="/login" className="nav-link">
-                    Sign in
-                  </NavLink>
-                  <NavLink to="/register" className="nav-link">
-                    Create an account
-                  </NavLink>
-                </>
-              ) : (
-                <button type="button" className="nav-link" onClick={signOut}>
-                  Sign out
-                </button>
-              )}
-              <ThemeToggle className="theme-toggle-block" />
-            </nav>
-          </div>
-        ) : null}
       </header>
+
+      {mobileOpen ? (
+        <div className="mobile-menu-panel" id="mobile-menu">
+          <nav className="mobile-menu" aria-label="Mobile">
+            {items.map((item, idx) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                style={{ animationDelay: `${Math.min(idx * 60, 400)}ms` }}
+                className={({ isActive }) => `nav-link mobile-menu-item ${isActive ? 'active' : ''}`}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+            {!auth.isAuthenticated ? (
+              <>
+                <NavLink
+                  to="/login"
+                  style={{ animationDelay: `${Math.min(items.length * 60, 400)}ms` }}
+                  className="nav-link mobile-menu-item"
+                >
+                  Sign in
+                </NavLink>
+                <NavLink
+                  to="/register"
+                  style={{ animationDelay: `${Math.min((items.length + 1) * 60, 400)}ms` }}
+                  className="nav-link mobile-menu-item"
+                >
+                  Create an account
+                </NavLink>
+              </>
+            ) : (
+              <button
+                type="button"
+                style={{ animationDelay: `${Math.min(items.length * 60, 400)}ms` }}
+                className="nav-link mobile-menu-item"
+                onClick={signOut}
+              >
+                Sign out
+              </button>
+            )}
+            <div
+              className="mobile-menu-item mt-4"
+              style={{ animationDelay: `${Math.min((items.length + 2) * 60, 400)}ms` }}
+            >
+              <ThemeToggle className="theme-toggle-block" />
+            </div>
+          </nav>
+        </div>
+      ) : null}
 
       <main className="main" id="main">
         <Outlet />
@@ -292,12 +310,16 @@ export function Layout() {
             <div>
               <Brand />
               <p className="footer-note mt-4">
-                An independent marketplace for original music. Artists keep their copyright — Artist Adda
-                records licences, never ownership transfers.
+                An independent marketplace for original music. Artists keep their copyright, and
+                Artist Adda records licences rather than ownership transfers.
               </p>
               <form
                 className="row mt-4"
-                onSubmit={(event) => event.preventDefault()}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const value = footerQuery.trim();
+                  navigate(value ? `/discover?q=${encodeURIComponent(value)}` : '/discover');
+                }}
                 aria-label="Search the platform"
               >
                 <label className="visually-hidden" htmlFor="footer-search">
@@ -306,14 +328,10 @@ export function Layout() {
                 <input
                   id="footer-search"
                   className="input"
-                  placeholder="Search songs, artists, genres"
+                  placeholder="Search songs or artists"
                   style={{ maxWidth: 260 }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      const value = event.currentTarget.value.trim();
-                      navigate(value ? `/discover?q=${encodeURIComponent(value)}` : '/discover');
-                    }
-                  }}
+                  value={footerQuery}
+                  onChange={(event) => setFooterQuery(event.target.value)}
                 />
                 <button type="submit" className="btn btn-secondary btn-icon" aria-label="Search">
                   <SearchIcon />
@@ -368,6 +386,14 @@ export function Layout() {
           </div>
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} Artist Adda. Independent music, documented.</span>
+            <div className="row" style={{ gap: 'var(--space-200)' }}>
+              <Link to="/privacy" className="caption-4">
+                Privacy policy
+              </Link>
+              <Link to="/terms" className="caption-4">
+                Terms of use
+              </Link>
+            </div>
             <span className="mono">
               No copyright is transferred through this platform. Every agreement requires artist consent.
             </span>

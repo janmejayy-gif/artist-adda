@@ -35,7 +35,7 @@ export default function HowItWorks() {
             <li className="timeline-item">
               <p className="timeline-title">2. Register the song</p>
               <p className="timeline-note">
-                Title, genre, language, lyrics, credits, collaborators and — crucially — the originality and
+                Title, genre, language, lyrics, credits, collaborators and, crucially, the originality and
                 rights declaration. You can store both a demo and a final master.
               </p>
             </li>
@@ -57,7 +57,7 @@ export default function HowItWorks() {
               <p className="timeline-title">5. Talk terms in the open</p>
               <p className="timeline-note">
                 Interest opens a direct conversation. A formal proposal captures royalty, advance, territory,
-                term and exclusivity — and you can counter any of it.
+                term and exclusivity, and you can counter any of it.
               </p>
             </li>
             <li className="timeline-item">

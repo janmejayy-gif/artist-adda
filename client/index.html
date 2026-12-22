@@ -3,16 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Artist Adda — where independent voices find their stage</title>
+    <title>Artist Adda | Original music marketplace for independent artists</title>
     <meta
       name="description"
-      content="Artist Adda is the marketplace where independent artists submit original songs and verified record labels discover, review and license them."
+      content="Submit original songs, declare your rights, and put your finished recordings in front of verified record labels with your copyright untouched."
     />
+    <meta property="og:title" content="Artist Adda | Original music marketplace for independent artists" />
+    <meta
+      property="og:description"
+      content="Submit original songs, declare your rights, and put your finished recordings in front of verified record labels with your copyright untouched."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/videos/artist-adda-intro-poster.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#f8f8f6" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/design-tokens.css" />
@@ -33,7 +42,7 @@
                 : 'light';
           document.documentElement.setAttribute('data-theme', theme);
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e0e0d' : '#f8f8f6');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#f8f8f6');
         } catch (error) {
           document.documentElement.setAttribute('data-theme', 'light');
         }

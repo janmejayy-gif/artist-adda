@@ -13,6 +13,7 @@ import LabelDetail from './pages/LabelDetail.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { PrivacyPolicy, TermsOfUse } from './pages/LegalPage.jsx';
 import ArtistDashboard from './pages/artist/Dashboard.jsx';
 import ArtistProfilePage from './pages/artist/Profile.jsx';
 import NewSong from './pages/artist/NewSong.jsx';
@@ -82,6 +83,8 @@ export default function App() {
           <Route path="labels/:id" element={<LabelDetail />} />
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
+          <Route path="privacy" element={<PrivacyPolicy />} />
+          <Route path="terms" element={<TermsOfUse />} />
 
           {/* Shared detail pages: the UI adapts to the signed-in role. */}
           <Route
