@@ -8,7 +8,14 @@ coverage/
 .env.*
 !.env.example
 server/.env
+server/.env.*
+!server/.env.example
 client/.env
+client/.env.*
+!client/.env.example
+*.pem
+*.key
+*.bak
 
 # Runtime uploads (user media must never be committed)
 server/uploads/

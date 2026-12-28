@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import env from './config/env.js';
 import { isDatabaseConnected } from './config/db.js';
 import { generalLimiter } from './middleware/rateLimit.js';
+import { rejectUnsafeKeys } from './middleware/sanitize.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import authRoutes from './routes/auth.js';
 import artistRoutes from './routes/artists.js';
@@ -31,7 +32,24 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
-      contentSecurityPolicy: env.isProd ? undefined : false,
+      referrerPolicy: { policy: 'no-referrer' },
+      hsts: env.isProd ? { maxAge: 15552000, includeSubDomains: true } : false,
+      contentSecurityPolicy: env.isProd
+        ? {
+            directives: {
+              defaultSrc: ["'self'"],
+              scriptSrc: ["'self'"],
+              styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+              fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+              imgSrc: ["'self'", 'data:', 'blob:'],
+              mediaSrc: ["'self'", 'blob:'],
+              connectSrc: ["'self'", ...env.clientOrigins],
+              objectSrc: ["'none'"],
+              baseUri: ["'self'"],
+              frameAncestors: ["'none'"],
+            },
+          }
+        : false,
     }),
   );
 
@@ -54,6 +72,7 @@ export function createApp() {
 
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+  app.use(rejectUnsafeKeys);
 
   app.get('/api/health', (_req, res) => {
     res.json({

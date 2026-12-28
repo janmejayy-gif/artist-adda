@@ -31,7 +31,7 @@
   --text-muted: #5c5c58;
   --text-inverse: #ffffff;
 
-  /* Crimson studio accent inspired by Kadots Music. */
+  /* Crimson accent used for primary actions and active indicators. */
   --accent: #c81e2d;
   --accent-hover: #a61623;
   --accent-pressed: #8c121d;
@@ -71,7 +71,7 @@
   --tracking-normal: 0em;
   --tracking-wide: 0.01em;
 
-  /* ---- spacing (B2 system tokens + legacy aliases) ---- */
+  /* ---- spacing (4px scale + aliases) ---- */
   --space-0: 0px;
   --space-25: 2px;
   --space-50: 4px;
@@ -913,7 +913,7 @@ button.tag[aria-pressed="true"] {
 
 
 /* =========================================================================
-   named text styles (B1 typography system)
+   Named text styles
    ========================================================================= */
 
 .heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; letter-spacing: -0.025em; }

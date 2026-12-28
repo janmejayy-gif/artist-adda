@@ -9,7 +9,7 @@ function prefersReducedMotion() {
 }
 
 /**
- * Mandatory B11 tagline reveal section.
+ * Scroll-triggered tagline reveal.
  * Words start in a muted tone and activate one at a time in reading order
  * using IntersectionObserver per word, or immediately under reduced motion.
  */

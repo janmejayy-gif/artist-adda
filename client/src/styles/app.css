@@ -3229,7 +3229,7 @@ body {
   overflow-x: clip;
 }
 
-/* ---- B7: Floating, centered, translucent navigation bar ---------------- */
+/* ---- Navigation bar ----------------------------------------------------- */
 
 .nav {
   position: sticky;
@@ -3398,7 +3398,7 @@ body {
   }
 }
 
-/* ---- B5: Hero Section --------------------------------------------------- */
+/* ---- Hero section ------------------------------------------------------- */
 
 .hero {
   background: var(--surface);
@@ -3487,7 +3487,7 @@ body {
   padding-block: var(--space-200);
 }
 
-/* ---- B4: Flat surfaces & no single-sided card borders ------------------- */
+/* ---- Flat surfaces & card borders --------------------------------------- */
 
 .stat-strip {
   display: grid;
@@ -3547,7 +3547,7 @@ body {
   }
 }
 
-/* ---- B11: Tagline reveal section ---------------------------------------- */
+/* ---- Tagline reveal section --------------------------------------------- */
 
 .tagline-reveal-section {
   padding-block: var(--space-900);
@@ -3579,7 +3579,7 @@ body {
   }
 }
 
-/* ---- B7: Scroll reveals (handled by Framer Motion) ---------------------- */
+/* ---- Scroll reveals (handled by Framer Motion) -------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu-panel,
@@ -3873,7 +3873,7 @@ body {
 
 
 /* =========================================================================
-   Unslop + UI/UX Pro Max Craft Pass
+   Header, typography, and interaction refinements
    - Grounded full-width sticky header (never overlaps content)
    - Sentence case everywhere, >= 12px readable labels, tabular-nums
    - >= 40px touch targets, visible focus rings, no hover:scale on images
@@ -3975,7 +3975,7 @@ body {
 
 
 /* =========================================================================
-   Kadots-Inspired Studio Obsidian + Crimson Layout
+   Obsidian + crimson landing layout
    ========================================================================= */
 
 .brand-mark {
