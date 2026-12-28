@@ -92,6 +92,7 @@ router.get(
           const profile = byUser[String(item.artist)];
           return {
             id: String(item._id),
+            songId: item.song ? String(item.song._id) : null,
             title: item.title,
             genre: item.genre,
             language: item.language,
@@ -238,7 +239,7 @@ router.get(
         profileId: entry.profile?._id ? String(entry.profile._id) : null,
         genres: entry.profile?.genres || [],
         city: entry.profile?.city || '',
-        avatarUrl: entry.profile?.avatarUrl || null,
+        avatarUrl: entry.profile?.avatarUrl || entry.avatarUrl || null,
       })),
     });
   }),

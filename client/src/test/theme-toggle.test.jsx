@@ -128,7 +128,7 @@ describe('light to dark and back', () => {
     fireEvent.click(screen.getByTestId('theme-toggle'));
 
     await waitFor(() => {
-      expect(meta.getAttribute('content')).toBe('#0e0e0d');
+      expect(meta.getAttribute('content')).toBe('#080808');
     });
     meta.remove();
   });

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { api, clearToken } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -95,8 +96,16 @@ function UserMenu({ auth, onSignOut }) {
         <Avatar name={auth.displayName} src={auth.user?.avatarUrl} size="sm" />
         <ChevronDownIcon />
       </button>
-      {open ? (
-        <div className="user-menu-panel" role="menu">
+      <AnimatePresence>
+        {open ? (
+          <motion.div
+            className="user-menu-panel"
+            role="menu"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
           <div className="user-menu-head">
             <div className="user-menu-name">{auth.displayName}</div>
             <div className="user-menu-email">{auth.user?.email}</div>
@@ -123,11 +132,12 @@ function UserMenu({ auth, onSignOut }) {
           <Link className="user-menu-item" to="/agreements" role="menuitem">
             Agreements
           </Link>
-          <button type="button" className="user-menu-item" onClick={onSignOut} role="menuitem">
-            Sign out <LogOutIcon />
-          </button>
-        </div>
-      ) : null}
+            <button type="button" className="user-menu-item" onClick={onSignOut} role="menuitem">
+              Sign out <LogOutIcon />
+            </button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }
@@ -249,8 +259,16 @@ export function Layout() {
         </div>
       </header>
 
-      {mobileOpen ? (
-        <div className="mobile-menu-panel" id="mobile-menu">
+      <AnimatePresence>
+        {mobileOpen ? (
+          <motion.div
+            className="mobile-menu-panel"
+            id="mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          >
           <nav className="mobile-menu" aria-label="Mobile">
             {items.map((item, idx) => (
               <NavLink
@@ -296,9 +314,10 @@ export function Layout() {
             >
               <ThemeToggle className="theme-toggle-block" />
             </div>
-          </nav>
-        </div>
-      ) : null}
+            </nav>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       <main className="main" id="main">
         <Outlet />

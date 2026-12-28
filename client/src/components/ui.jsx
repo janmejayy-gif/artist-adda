@@ -13,8 +13,9 @@ export function Avatar({ name, src, size = 'md', square = false, brand = false, 
     .filter(Boolean)
     .join(' ');
 
+  const dim = size === 'sm' ? 28 : size === 'lg' ? 56 : size === 'xl' ? 96 : 40;
   if (src) {
-    return <img className={classes} src={src} alt="" loading="lazy" />;
+    return <img className={classes} src={src} alt="" width={dim} height={dim} loading="lazy" />;
   }
   return (
     <span className={classes} aria-hidden="true">
@@ -205,7 +206,8 @@ export function Modal({ open, onClose, title, children, footer, labelledBy }) {
 
 export function SongCover({ src, title, size = 'sm', className = '' }) {
   const classes = `${size === 'lg' ? 'song-cover-lg' : 'song-cover'} ${className}`.trim();
-  if (src) return <img className={classes} src={src} alt="" loading="lazy" />;
+  const dim = size === 'lg' ? 96 : 52;
+  if (src) return <img className={classes} src={src} alt="" width={dim} height={dim} loading="lazy" />;
   return (
     <span className={`${classes} song-cover-fallback`} aria-hidden="true">
       {initials(title)?.slice(0, 1) || '♪'}

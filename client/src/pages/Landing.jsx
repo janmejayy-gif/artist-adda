@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { api } from '../api/client.js';
 import { EmptyState, Loading, SongCover, StatusBadge } from '../components/ui.jsx';
 import { LabelCard } from '../components/cards.jsx';
 import {
   ArrowRightIcon,
   ChartIcon,
+  CheckIcon,
+  DiscIcon,
   FileIcon,
   LockIcon,
+  MessageIcon,
+  MusicIcon,
   ShieldIcon,
   UploadIcon,
   VerifiedIcon,
 } from '../components/Icons.jsx';
-import { RevealSection } from '../components/RevealSection.jsx';
-import { TaglineReveal } from '../components/TaglineReveal.jsx';
 import { ListeningRoomPreview } from '../components/ListeningRoomPreview.jsx';
-import { formatDate, formatDuration, plural } from '../lib/format.js';
+import { MotionItem, MotionStagger, RevealSection, STUDIO_EASE } from '../components/RevealSection.jsx';
+import { formatDate, formatDuration } from '../lib/format.js';
 
 const FALLBACK_STATS = {
   artists: 0,
@@ -25,28 +29,81 @@ const FALLBACK_STATS = {
   topGenres: [],
 };
 
-const BENEFITS = [
+const CAPABILITIES = [
   {
+    code: '01 / Rights',
     icon: LockIcon,
-    title: 'Zero copyright transfer',
-    detail: 'Every submission stays in your name. Agreements record scoped licence terms, never ownership assignment.',
+    title: 'Originality declaration',
+    detail: 'Sign a timestamped declaration of authorship and credits before your track enters the feed.',
   },
   {
+    code: '02 / Audio',
+    icon: MusicIcon,
+    title: 'Demo and final master',
+    detail: 'Store both your rough demo and finished master privately until you decide to submit.',
+  },
+  {
+    code: '03 / Access',
     icon: VerifiedIcon,
     title: 'Verified labels only',
-    detail: 'Our staff checks label paperwork before granting audio playback, keeping unverified accounts out of your masters.',
+    detail: 'Every record label is checked by staff before receiving authenticated audio playback.',
   },
   {
+    code: '04 / Visibility',
+    icon: ShieldIcon,
+    title: 'Private or public control',
+    detail: 'Keep releases visible only to verified labels, invite specific teams, or list openly.',
+  },
+  {
+    code: '05 / Review',
+    icon: DiscIcon,
+    title: 'Real time review status',
+    detail: 'Watch every transition from submitted to shortlisted without guessing where your song sits.',
+  },
+  {
+    code: '06 / Thread',
+    icon: MessageIcon,
+    title: 'Direct label conversations',
+    detail: 'When a label expresses interest, a dedicated thread opens right beside the submission.',
+  },
+  {
+    code: '07 / Deals',
     icon: FileIcon,
-    title: 'Term by term audit trail',
-    detail: 'Royalty splits, advances, territory, and counter offers are logged sequentially so nothing changes silently.',
+    title: 'Versioned term sheets',
+    detail: 'Royalty, advance, territory, and counter offers are preserved term by term in an audit trail.',
   },
   {
+    code: '08 / Signals',
     icon: ChartIcon,
-    title: 'Direct engagement metrics',
-    detail: 'Track views, verified listens, shortlists, and label interest in real time from your artist workspace.',
+    title: 'Engagement analytics',
+    detail: 'Measure label views, verified streams, shortlists, and interest signals from one desk.',
   },
 ];
+
+const JOURNEY_STEPS = [
+  {
+    num: '01',
+    title: 'Register the work',
+    detail: 'Add your song, lyrics, collaborator splits, and signed originality declaration in one sitting.',
+  },
+  {
+    num: '02',
+    title: 'Choose who listens',
+    detail: 'Submit to all verified labels, list in the public catalogue, or restrict to invited labels.',
+  },
+  {
+    num: '03',
+    title: 'Track label signals',
+    detail: 'See verified listens, shortlists, and passes immediately as labels review your recording.',
+  },
+  {
+    num: '04',
+    title: 'Sign on your terms',
+    detail: 'Negotiate advances and royalties openly. Agreements activate only with your consent and keep copyright yours.',
+  },
+];
+
+const MARQUEE_WORDS = ['Declare', 'Submit', 'Listen', 'Shortlist', 'Negotiate', 'License'];
 
 const FAQS = [
   {
@@ -134,56 +191,94 @@ export default function Landing() {
         </div>
       ) : null}
 
-      {/* ---- Hero: one offer, one audience, one primary action ---- */}
-      <section className="hero">
+      {/* ---- Hero (#top) ---- */}
+      <section className="kadots-hero" id="top">
         <div className="container">
-          <div className="hero-eyebrow-row">
-            <span className="eyebrow">Independent music · Est. 2025</span>
-            <span className="eyebrow">Artist to label marketplace</span>
+          <div className="kadots-hero-grid">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, ease: STUDIO_EASE }}
+            >
+              <div className="kadots-hero-kicker">
+                <span className="kadots-hero-dot" aria-hidden="true" />
+                <span>Independent music · Rights first</span>
+              </div>
+
+              <h1 className="kadots-hero-title">
+                Independent voices.
+                <br />
+                <span className="red-text">Extraordinary</span> music.
+              </h1>
+
+              <p className="kadots-hero-sub">
+                Put your finished recording in front of verified record labels in one evening, with
+                your copyright untouched and every label decision documented.
+              </p>
+
+              <div className="hero-actions">
+                <Link to="/register?role=artist" className="btn btn-primary btn-lg button-md">
+                  Submit your music <ArrowRightIcon />
+                </Link>
+                <Link to="/discover" className="btn btn-secondary btn-lg button-md">
+                  Explore the catalogue
+                </Link>
+              </div>
+
+              <div className="hero-foot">
+                <LockIcon size={14} />
+                <span className="caption-4">No ownership transfer, only licences you sign off on</span>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1, ease: STUDIO_EASE }}
+            >
+              <ListeningRoomPreview
+                submission={submissions[0]}
+                openSubmissions={stats.openSubmissions}
+              />
+            </motion.div>
           </div>
 
-          <h1 className="hero-title">
-            Independent voices,
-            <br />
-            extraordinary music
-          </h1>
-
-          <p className="hero-lede">
-            Put your finished recording in front of verified record labels in one evening, with your
-            copyright untouched and every label decision documented.
-          </p>
-
-          <div className="hero-actions">
-            <Link to="/register?role=artist" className="btn btn-primary btn-lg button-md">
-              Submit your music <ArrowRightIcon />
-            </Link>
+          <div className="kadots-hero-meta">
+            <nav className="row" style={{ gap: 'var(--space-6)' }} aria-label="Explore">
+              <Link className="hero-cat" to="/artists">
+                Artists<span className="hero-cat-count">{stats.artists}</span>
+              </Link>
+              <Link className="hero-cat" to="/discover">
+                Music<span className="hero-cat-count">{stats.songs}</span>
+              </Link>
+              <Link className="hero-cat" to="/labels">
+                Labels<span className="hero-cat-count">{stats.verifiedLabels}</span>
+              </Link>
+            </nav>
+            <span>01 / Artist to label marketplace</span>
           </div>
-
-          <div className="hero-foot">
-            <LockIcon size={14} />
-            <span className="caption-4">No ownership transfer, only licences you sign off on</span>
-          </div>
-
-          <ListeningRoomPreview
-            submission={submissions[0]}
-            openSubmissions={stats.openSubmissions}
-          />
-
-          <nav className="hero-cats" aria-label="Explore">
-            <Link className="hero-cat" to="/artists">
-              Artists<span className="hero-cat-count">{stats.artists}</span>
-            </Link>
-            <Link className="hero-cat" to="/discover">
-              Music<span className="hero-cat-count">{stats.songs}</span>
-            </Link>
-            <Link className="hero-cat" to="/labels">
-              Labels<span className="hero-cat-count">{stats.verifiedLabels}</span>
-            </Link>
-          </nav>
         </div>
       </section>
 
-      {/* ---- Live platform figures ---- */}
+      {/* ---- Marquee ---- */}
+      <section className="marquee-section" aria-label="Artist Adda workflow">
+        <div className="marquee">
+          <div className="marquee-track">
+            {[0, 1].map((dup) => (
+              <div className="row" style={{ gap: 0 }} key={dup} aria-hidden={dup === 1}>
+                {MARQUEE_WORDS.map((word) => (
+                  <span className="marquee-item" key={`${dup}-${word}`}>
+                    <span>{word}</span>
+                    <span className="marquee-dot">•</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ---- Live platform ledger ---- */}
       <div className="container">
         <div className="stat-strip">
           <Figure value={stats.artists} label="Artists on the adda" />
@@ -193,126 +288,75 @@ export default function Landing() {
         </div>
       </div>
 
-      {/* ---- Problem to solution ---- */}
-      <RevealSection className="quote-band">
-        <div className="container">
-          <div className="split">
-            <div>
-              <span className="section-index">Our position</span>
-              <p className="manifesto">
-                A song is not a lottery ticket. It is property, and the artist is the owner.
-              </p>
-            </div>
-            <div>
-              <p className="manifesto-copy body-3">
-                Most platforms bury rights language inside a checkbox. Artist Adda is built the
-                other way around: every submission carries a signed originality declaration, every
-                label decision is recorded, and every deal is a licence with explicit terms.
-              </p>
-              <p className="manifesto-copy body-3">
-                Submitting does not move ownership. Signing an agreement does not move ownership
-                either. It records the licence you agreed to, in your own name, with an audit trail.
-              </p>
-              <div className="row mt-6">
-                <Link to="/how-it-works" className="btn btn-secondary btn-sm button-sm">
-                  Read the process <ArrowRightIcon />
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </RevealSection>
-
-      {/* ---- Mandatory B11 Tagline Reveal ---- */}
-      <TaglineReveal
-        eyebrow="Built for working musicians"
-        lines={[
-          'Every submission stays yours.',
-          'Every label decision is documented.',
-        ]}
-      />
-
-      {/* ---- Outcome driven benefits ---- */}
-      <RevealSection className="section section-rule">
+      {/* ---- What we built (4-column ruled grid) ---- */}
+      <RevealSection className="section section-rule" id="capabilities">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="section-index">01 · Protection and clarity</span>
-              <h2 className="heading-3">Why artists release through Artist Adda</h2>
+              <span className="section-index">Platform capabilities</span>
+              <h2 className="heading-3">
+                Everything your <span className="red-text">release</span> needs
+              </h2>
             </div>
             <p className="body-6 text-muted" style={{ maxWidth: '38ch', margin: 0 }}>
               Built to replace cold email attachments and opaque demo inboxes with a verifiable
               listening room.
             </p>
           </div>
-          <div className="benefits-grid">
-            {BENEFITS.map((benefit) => {
-              const Icon = benefit.icon;
+
+          <MotionStagger className="service-grid">
+            {CAPABILITIES.map((item) => {
+              const Icon = item.icon;
               return (
-                <article className="benefit-card" key={benefit.title}>
-                  <span className="benefit-icon-box" aria-hidden="true">
-                    <Icon size={18} />
-                  </span>
-                  <h3 className="title-2" style={{ margin: 0 }}>
-                    {benefit.title}
-                  </h3>
-                  <p className="body-6 text-muted" style={{ margin: 0 }}>
-                    {benefit.detail}
-                  </p>
-                </article>
+                <MotionItem className="service-card" key={item.code}>
+                  <div className="service-top">
+                    <span>{item.code}</span>
+                    <Icon size={16} />
+                  </div>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.detail}</p>
+                  </div>
+                </MotionItem>
               );
             })}
-          </div>
+          </MotionStagger>
         </div>
       </RevealSection>
 
-      {/* ---- How it works ---- */}
-      <RevealSection className="section section-rule">
+      {/* ---- Sequential Journey (4-step band) ---- */}
+      <RevealSection className="journey-band" id="journey">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="section-index">02 · The path</span>
-              <h2 className="heading-3">Three steps from bedroom to boardroom</h2>
+              <span className="section-index">The release path</span>
+              <h2 className="heading-3">
+                Not just an upload. <span className="red-text">A documented path.</span>
+              </h2>
             </div>
-            <p className="body-6 text-muted" style={{ maxWidth: '34ch', margin: 0 }}>
+            <p className="body-6 text-muted" style={{ maxWidth: '36ch', margin: 0 }}>
               Nothing is published, forwarded, or negotiated without you seeing where it stands.
             </p>
           </div>
-          <div className="flow">
-            <article className="flow-step">
-              <span className="flow-num">01 / Declare</span>
-              <h3 className="title-2">Register the work</h3>
-              <p className="body-6 text-muted">
-                Add the song, credits, and collaborators, then sign the originality declaration.
-                Upload a demo or a final master; both stay private until you submit.
-              </p>
-            </article>
-            <article className="flow-step">
-              <span className="flow-num">02 / Review</span>
-              <h3 className="title-2">Verified labels listen</h3>
-              <p className="body-6 text-muted">
-                Only labels whose paperwork we have checked can open your track. They shortlist,
-                pass, or express interest, and you see every move on your timeline.
-              </p>
-            </article>
-            <article className="flow-step">
-              <span className="flow-num">03 / Negotiate</span>
-              <h3 className="title-2">Agree on your terms</h3>
-              <p className="body-6 text-muted">
-                Counter offers are logged term by term. An agreement only becomes active when you
-                sign it yourself, and your copyright remains yours.
-              </p>
-            </article>
-          </div>
+
+          <MotionStagger className="journey-steps">
+            {JOURNEY_STEPS.map((step) => (
+              <MotionItem className="journey-step" key={step.num}>
+                <span className="step-number">{step.num}</span>
+                <h3>{step.title}</h3>
+                <p>{step.detail}</p>
+              </MotionItem>
+            ))}
+          </MotionStagger>
         </div>
       </RevealSection>
 
       {/* ---- Public catalogue ---- */}
-      <RevealSection className="section section-rule">
+      <section className="section" id="sound">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="section-index">03 · Public catalogue</span>
+              <span className="section-index">Public catalogue</span>
               <h2 className="heading-3">Songs artists chose to list publicly</h2>
             </div>
             <Link to="/discover" className="btn btn-secondary btn-sm button-sm">
@@ -354,7 +398,7 @@ export default function Landing() {
           ) : (
             <EmptyState
               title="No public submissions yet"
-              description="Artists can keep their submission visible to verified labels only, so an empty public catalogue is normal in the early days. The label feed is where the work lives."
+              description="Artists often keep tracks visible to verified labels only. Register as a label to review private submissions."
               action={
                 <Link to="/register?role=label" className="btn btn-secondary button-sm">
                   Apply as a label
@@ -363,15 +407,15 @@ export default function Landing() {
             />
           )}
         </div>
-      </RevealSection>
+      </section>
 
       {/* ---- Genre vocabulary ---- */}
       {genres.length ? (
-        <RevealSection className="section-tight section-rule">
+        <section className="section-tight section-rule">
           <div className="container">
             <div className="section-head" style={{ marginBottom: 'var(--space-300)' }}>
               <div>
-                <span className="section-index">04 · The vocabulary</span>
+                <span className="section-index">Genres</span>
                 <h2 className="heading-5">What gets submitted here</h2>
               </div>
               <Link to="/discover" className="caption-1">
@@ -386,12 +430,12 @@ export default function Landing() {
               ))}
             </div>
           </div>
-        </RevealSection>
+        </section>
       ) : null}
 
       {/* ---- Curated featured artists ---- */}
       {featured.length ? (
-        <RevealSection className="section section-rule">
+        <section className="section section-rule">
           <div className="container">
             <div className="section-head">
               <div>
@@ -410,7 +454,7 @@ export default function Landing() {
                   <Tag className="editorial-tile" key={entry.id} {...tagProps}>
                     <div className="editorial-portrait" aria-hidden="true">
                       {entry.avatarUrl ? (
-                        <img src={entry.avatarUrl} alt="" loading="lazy" />
+                        <img src={entry.avatarUrl} alt="" width={320} height={320} loading="lazy" />
                       ) : (
                         <span className="editorial-initial">
                           {(entry.name || '?').slice(0, 1).toUpperCase()}
@@ -434,15 +478,15 @@ export default function Landing() {
               })}
             </div>
           </div>
-        </RevealSection>
+        </section>
       ) : null}
 
       {/* ---- Artists ---- */}
-      <RevealSection className="section section-rule">
+      <section className="section section-rule" id="artists">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="section-index">05 · Artists</span>
+              <span className="section-index">Artists</span>
               <h2 className="heading-3">Drawing label attention</h2>
             </div>
             <Link to="/artists" className="caption-1">
@@ -459,7 +503,7 @@ export default function Landing() {
                 >
                   <div className="editorial-portrait" aria-hidden="true">
                     {artist.avatarUrl ? (
-                      <img src={artist.avatarUrl} alt="" loading="lazy" />
+                      <img src={artist.avatarUrl} alt="" width={320} height={320} loading="lazy" />
                     ) : (
                       <span className="editorial-initial">
                         {(artist.stageName || '?').slice(0, 1).toUpperCase()}
@@ -481,7 +525,7 @@ export default function Landing() {
           ) : (
             <EmptyState
               title="No artist profiles yet"
-              description="Artist profiles appear here once artists register and complete their details. We do not invent artists to fill this space."
+              description="Create an artist account and complete your profile to appear in the public directory."
               action={
                 <Link to="/register?role=artist" className="btn btn-secondary button-sm">
                   Create an artist account
@@ -490,14 +534,14 @@ export default function Landing() {
             />
           )}
         </div>
-      </RevealSection>
+      </section>
 
       {/* ---- Verified labels ---- */}
-      <RevealSection className="section section-rule">
+      <section className="section section-rule" id="labels">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="section-index">06 · The demand side</span>
+              <span className="section-index">Verified labels</span>
               <h2 className="heading-3">Labels that passed verification</h2>
             </div>
             <Link to="/labels" className="caption-1">
@@ -512,8 +556,8 @@ export default function Landing() {
             </div>
           ) : (
             <EmptyState
-              title="No verified labels to show yet"
-              description="We verify every label by hand before it can listen to submissions. The directory fills up as labels complete that check, and we never invent logos."
+              title="No verified labels yet"
+              description="Submit your label credentials for staff review to unlock the private listening room."
               action={
                 <Link to="/register?role=label" className="btn btn-secondary button-sm">
                   Start label verification
@@ -522,46 +566,97 @@ export default function Landing() {
             />
           )}
         </div>
-      </RevealSection>
+      </section>
 
-      {/* ---- FAQ (AEO & objection handling) ---- */}
-      <RevealSection className="section section-rule">
+      {/* ---- Position / Mindset ---- */}
+      <section className="quote-band" id="position">
+        <div className="container">
+          <div className="split">
+            <div>
+              <span className="section-index">Our position</span>
+              <p className="manifesto">
+                A song is not a lottery ticket. It is <span className="red-text">property</span>,
+                and the artist is the owner.
+              </p>
+            </div>
+            <div>
+              <p className="manifesto-copy body-3">
+                Most platforms bury rights language inside a checkbox. Artist Adda is built the
+                other way around: every submission carries a signed originality declaration, every
+                label decision is recorded, and every deal is a licence with explicit terms.
+              </p>
+              <p className="manifesto-copy body-3">
+                Submitting does not move ownership. Signing an agreement does not move ownership
+                either. It records the licence you agreed to, in your own name, with an audit trail.
+              </p>
+              <div className="row mt-6">
+                <Link to="/how-it-works" className="btn btn-secondary btn-sm button-sm">
+                  Read the process <ArrowRightIcon />
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="kadots-pillars">
+            <div className="kadots-pillar">
+              <span className="kadots-pillar-num">01 / Artist first</span>
+              <h3>Rights stay yours</h3>
+              <p>Every agreement is a scoped licence with dual consent, never a copyright buyout.</p>
+            </div>
+            <div className="kadots-pillar">
+              <span className="kadots-pillar-num">02 / Verified labels</span>
+              <h3>Staff checked access</h3>
+              <p>Only labels with verified credentials can stream unreleased masters and demos.</p>
+            </div>
+            <div className="kadots-pillar">
+              <span className="kadots-pillar-num">03 / Audit trail</span>
+              <h3>Every move logged</h3>
+              <p>Views, shortlists, counter offers, and signatures are recorded in chronological order.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---- FAQ ---- */}
+      <RevealSection className="section section-rule" id="faqs">
         <div className="container">
           <div className="section-head">
             <div>
-              <span className="section-index">07 · Questions</span>
+              <span className="section-index">Questions</span>
               <h2 className="heading-3">Frequently asked questions</h2>
             </div>
             <p className="body-6 text-muted" style={{ maxWidth: '34ch', margin: 0 }}>
               Plain answers on copyright, verification, and licensing before you upload a track.
             </p>
           </div>
-          <div className="faq-list">
+          <MotionStagger className="faq-list">
             {FAQS.map((item) => (
-              <article className="faq-item" key={item.q}>
+              <MotionItem className="faq-item" key={item.q}>
                 <h3 className="faq-question title-2">{item.q}</h3>
                 <p className="faq-answer body-6">{item.a}</p>
-              </article>
+              </MotionItem>
             ))}
-          </div>
+          </MotionStagger>
         </div>
       </RevealSection>
 
-      {/* ---- Risk reversal & Final CTA ---- */}
-      <RevealSection className="section section-rule">
+      {/* ---- Final CTA ---- */}
+      <section className="section section-rule" id="begin">
         <div className="container">
           <div className="split" style={{ alignItems: 'end' }}>
             <div>
-              <span className="section-index">08 · Begin</span>
+              <span className="section-index">Get started</span>
               <h2 className="heading-3" style={{ marginBottom: 'var(--space-100)' }}>
-                One song is enough to begin
+                One song is enough to <span className="red-text">begin</span>
               </h2>
               <p className="body-6 text-muted" style={{ maxWidth: '46ch' }}>
                 You do not need a distributor, a manager, or a following. You need a finished
                 recording and a clear claim over it. Both take one evening.
               </p>
               <div className="trust-strip">
-                <span>Free for artists</span>
+                <span>
+                  <CheckIcon size={14} /> Free for artists
+                </span>
                 <span>Manual label verification</span>
                 <span>Rights retained</span>
                 <span>Withdraw before negotiation</span>
@@ -580,7 +675,7 @@ export default function Landing() {
             </div>
           </div>
         </div>
-      </RevealSection>
+      </section>
     </>
   );
 }

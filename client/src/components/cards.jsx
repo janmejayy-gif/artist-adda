@@ -41,7 +41,7 @@ export function LabelCard({ label }) {
     <div className="label-card">
       <div className="row-between">
         {label.logoUrl ? (
-          <img className="label-logo" src={label.logoUrl} alt="" loading="lazy" />
+          <img className="label-logo" src={label.logoUrl} alt="" width={44} height={44} loading="lazy" />
         ) : (
           <span className="label-logo" aria-hidden="true">
             {label.labelName?.slice(0, 1) || 'L'}

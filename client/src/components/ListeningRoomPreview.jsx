@@ -1,5 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { api } from '../api/client.js';
 import { CheckIcon, LockIcon, PauseIcon, PlayIcon, VerifiedIcon } from './Icons.jsx';
+import { STUDIO_EASE } from './RevealSection.jsx';
 import { formatDuration, plural } from '../lib/format.js';
 
 const WAVEFORM_BARS = [
@@ -7,21 +11,112 @@ const WAVEFORM_BARS = [
   90, 56, 48, 76, 68, 36, 54, 82, 60, 44, 72, 50, 34, 62, 46, 30,
 ];
 
+function extractSongId(submission) {
+  if (submission?.songId) return submission.songId;
+  const match = submission?.coverUrl?.match(/\/api\/media\/song\/([^/]+)\//);
+  return match ? match[1] : null;
+}
+
 /**
  * Interactive product preview of the Artist Adda listening room.
- * Renders the latest public submission when available, or a clearly marked
- * static sample preview so no track data or statistics are ever fabricated.
+ * Streams real audio via the authenticated media endpoint when authorized
+ * (owning artist, verified label, or admin), or explains why audio is locked.
  */
 export function ListeningRoomPreview({ submission, openSubmissions = 0 }) {
+  const audioRef = useRef(null);
+  const objectUrlRef = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [currentSec, setCurrentSec] = useState(0);
+  const [durationSec, setDurationSec] = useState(0);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const isReal = Boolean(submission);
+  const songId = extractSongId(submission);
+  const audioKind = submission?.hasFinal ? 'final' : 'demo';
   const title = isReal ? submission.title : 'Sample master recording';
   const artistName = isReal ? submission.artist?.stageName || 'Independent' : 'Sample preview';
   const genre = isReal ? submission.genre : 'Indie Folk';
   const language = isReal ? submission.language : 'Hindi';
-  const totalSec = isReal && submission.song?.durationSec ? submission.song.durationSec : 222;
-  const elapsedSec = playing ? Math.round(totalSec * 0.38) : 0;
+  const totalSec = durationSec || (isReal && submission.song?.durationSec ? submission.song.durationSec : 222);
+
+  const cleanup = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => cleanup, [cleanup, songId]);
+
+  const handleToggle = async () => {
+    if (!isReal || !songId) {
+      setPlaying((prev) => !prev);
+      return;
+    }
+
+    if (audioRef.current) {
+      if (audioRef.current.paused) {
+        await audioRef.current.play().catch(() => {
+          setErrorMsg('Playback was blocked by the browser.');
+          setPlaying(false);
+        });
+        setPlaying(true);
+      } else {
+        audioRef.current.pause();
+        setPlaying(false);
+      }
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const url = await api.audioBlob(songId, audioKind);
+      cleanup();
+      objectUrlRef.current = url;
+      const audio = new Audio(url);
+      audio.preload = 'metadata';
+      audio.addEventListener('loadedmetadata', () => {
+        if (audio.duration) setDurationSec(Math.round(audio.duration));
+      });
+      audio.addEventListener('timeupdate', () => {
+        setCurrentSec(Math.floor(audio.currentTime || 0));
+      });
+      audio.addEventListener('ended', () => {
+        setPlaying(false);
+        setCurrentSec(0);
+      });
+      audio.addEventListener('error', () => {
+        setErrorMsg('Could not decode this audio file.');
+        setPlaying(false);
+      });
+      audioRef.current = audio;
+      await audio.play();
+      setPlaying(true);
+    } catch (err) {
+      const status = err?.status;
+      if (status === 401) {
+        setErrorMsg('Sign in as the artist or a verified label to stream private audio.');
+      } else if (status === 403) {
+        setErrorMsg(err.message || 'Audio is locked to verified labels and the owning artist.');
+      } else {
+        setErrorMsg(err?.message || 'Audio stream unavailable.');
+      }
+      setPlaying(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const progressRatio = totalSec > 0 ? Math.min(1, currentSec / totalSec) : 0;
+  const activeBars = playing
+    ? Math.max(1, Math.round(WAVEFORM_BARS.length * (progressRatio || 0.08)))
+    : Math.round(WAVEFORM_BARS.length * progressRatio);
 
   return (
     <div className="hero-frame listening-room" aria-label="Listening room preview">
@@ -41,15 +136,18 @@ export function ListeningRoomPreview({ submission, openSubmissions = 0 }) {
       <div className="listening-room-body">
         <div className="listening-room-player">
           <div className="listening-room-track-row">
-            <button
+            <motion.button
               type="button"
               className="listening-room-play"
-              onClick={() => setPlaying((prev) => !prev)}
+              whileTap={{ scale: 0.95 }}
+              transition={{ duration: 0.15, ease: STUDIO_EASE }}
+              onClick={handleToggle}
+              disabled={loading}
               aria-label={playing ? `Pause preview of ${title}` : `Play preview of ${title}`}
               aria-pressed={playing}
             >
               {playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
-            </button>
+            </motion.button>
             <div className="listening-room-track-info">
               <div className="listening-room-track-name">{title}</div>
               <div className="listening-room-track-sub">
@@ -61,18 +159,43 @@ export function ListeningRoomPreview({ submission, openSubmissions = 0 }) {
               </div>
             </div>
             <span className="listening-room-time">
-              {formatDuration(elapsedSec)} / {formatDuration(totalSec)}
+              {formatDuration(currentSec)} / {formatDuration(totalSec)}
             </span>
           </div>
 
+          {errorMsg ? (
+            <div className="caption-4" style={{ color: 'var(--crimson, var(--accent))' }} role="status">
+              {errorMsg}{' '}
+              <Link to="/login" style={{ textDecoration: 'underline', color: 'inherit' }}>
+                Sign in
+              </Link>
+            </div>
+          ) : null}
+
           <div className="listening-room-bars" aria-hidden="true">
             {WAVEFORM_BARS.map((height, idx) => {
-              const played = playing && idx < Math.round(WAVEFORM_BARS.length * 0.38);
+              const played = idx < activeBars;
               return (
-                <span
+                <motion.span
                   key={idx}
                   className={`listening-room-bar ${played ? 'is-played' : ''}`}
-                  style={{ height: `${height}%` }}
+                  style={{ height: `${height}%`, transformOrigin: 'bottom' }}
+                  animate={
+                    playing
+                      ? {
+                          scaleY: [1, 0.72 + ((idx % 4) * 0.12), 1],
+                        }
+                      : { scaleY: 1 }
+                  }
+                  transition={
+                    playing
+                      ? {
+                          duration: 0.9 + (idx % 5) * 0.12,
+                          repeat: Infinity,
+                          ease: STUDIO_EASE,
+                        }
+                      : { duration: 0.25, ease: STUDIO_EASE }
+                  }
                 />
               );
             })}

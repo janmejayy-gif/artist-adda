@@ -2688,14 +2688,13 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  animation: intro-in 420ms var(--ease-out) both;
+  background: #050505;
+  color: #f5f5f5;
+  animation: intro-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .intro-leaving {
-  animation: intro-out 420ms var(--ease) both;
+  animation: intro-out 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
   pointer-events: none;
 }
 
@@ -2711,18 +2710,19 @@
 @keyframes intro-out {
   from {
     opacity: 1;
+    transform: scale(1);
   }
   to {
     opacity: 0;
+    transform: scale(1.015);
   }
 }
 
 .intro-stage {
-  flex: 1;
-  display: grid;
-  place-items: center;
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  padding: 0;
+  background: #050505;
 }
 
 .intro-media {
@@ -2730,58 +2730,268 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  background: var(--surface);
+  background: #050505;
+  filter: brightness(0.76) contrast(1.06) saturate(0.92);
 }
 
-.intro-bar {
+/* Hide baked-in old text/lines from the MP4 while preserving video timing events */
+.intro-media-underlay {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- 3D Harmonic Sphere & Horizon Canvas inside the vignette ---------- */
+
+.intro-visual {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background: #050505;
+}
+
+.intro-bg-wordmark {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 14vw, 13rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: rgba(245, 245, 245, 0.035);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.intro-bg-wordmark span {
+  color: rgba(227, 38, 54, 0.16);
+}
+
+.intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.intro-orbit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: clamp(1.25rem, 6vw, 5.5rem);
+}
+
+.intro-orbit-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: rgba(245, 245, 245, 0.42);
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 4px;
+  background: rgba(8, 8, 8, 0.44);
+}
+
+@media (max-width: 720px) {
+  .intro-orbit {
+    display: none;
+  }
+}
+
+.intro-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 5, 5, 0.72) 0%, rgba(5, 5, 5, 0.16) 36%, rgba(5, 5, 5, 0.18) 62%, rgba(5, 5, 5, 0.9) 100%),
+    radial-gradient(ellipse at center, transparent 42%, rgba(5, 5, 5, 0.56) 100%);
+}
+
+.intro-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-4) clamp(1.25rem, 4vw, 3.5rem);
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  padding: var(--space-6) clamp(1.25rem, 4vw, 3.5rem);
 }
 
-.intro-wordmark {
+.intro-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 1.0625rem;
   font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  letter-spacing: -0.02em;
+  color: #f5f5f5;
+}
+
+.intro-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e32636;
+  display: inline-block;
+}
+
+.intro-brand-mark {
+  color: #e32636;
 }
 
 .intro-skip {
   appearance: none;
-  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
+  background: rgba(8, 8, 8, 0.58);
+  backdrop-filter: blur(12px);
+  color: #f5f5f5;
   font-family: var(--font-body);
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: var(--space-2) var(--space-4);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  padding: var(--space-2) var(--space-3);
+  min-height: 36px;
   cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 
 .intro-skip:hover {
-  border-color: var(--text);
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(20, 20, 20, 0.85);
 }
 
-@media (max-width: 560px) {
+.intro-skip:active {
+  transform: scale(0.98);
+}
+
+.intro-skip:focus-visible {
+  outline: 2px solid #f0525e;
+  outline-offset: 2px;
+}
+
+.intro-keycap {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: rgba(245, 245, 245, 0.65);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  line-height: 1.2;
+}
+
+.intro-bar {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+  padding: var(--space-8) clamp(1.25rem, 4vw, 3.5rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.intro-lockup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 560px;
+}
+
+.intro-kicker {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: rgba(245, 245, 245, 0.68);
+  letter-spacing: 0.02em;
+}
+
+.intro-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  color: #f5f5f5;
+  margin: 0;
+}
+
+.intro-accent {
+  color: #f0525e;
+}
+
+.intro-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  min-width: 180px;
+}
+
+.intro-status {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: rgba(245, 245, 245, 0.64);
+}
+
+.intro-progress-track {
+  width: 200px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.intro-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: #e32636;
+  transform-origin: left center;
+  transition: transform 220ms linear;
+}
+
+@media (max-width: 640px) {
   .intro-media {
-    object-fit: contain;
+    object-fit: cover;
+  }
+  .intro-keycap {
+    display: none;
+  }
+  .intro-bar {
+    padding: var(--space-5) var(--space-4);
+    gap: var(--space-4);
+  }
+  .intro-meta {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .intro-progress-track {
+    width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .intro,
-  .intro-leaving {
+  .intro-leaving,
+  .intro-progress-fill {
     animation: none;
+    transition: none;
   }
 }
 
@@ -3369,27 +3579,9 @@ body {
   }
 }
 
-/* ---- B7: Scroll reveals ------------------------------------------------- */
-
-.reveal-section {
-  opacity: 0;
-  transform: translateY(var(--space-400));
-  transition:
-    opacity 700ms var(--ease),
-    transform 700ms var(--ease);
-}
-
-.reveal-section.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+/* ---- B7: Scroll reveals (handled by Framer Motion) ---------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal-section {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
   .mobile-menu-panel,
   .mobile-menu-item {
     animation: none;
@@ -3775,15 +3967,322 @@ body {
   background: var(--surface-overlay);
 }
 
-.reveal-section {
-  transform: translateY(var(--space-3));
-  transition:
-    opacity 320ms var(--ease),
-    transform 320ms var(--ease);
-}
-
 @media (max-width: 900px) {
   .nav {
     width: 100%;
+  }
+}
+
+
+/* =========================================================================
+   Kadots-Inspired Studio Obsidian + Crimson Layout
+   ========================================================================= */
+
+.brand-mark {
+  color: var(--crimson, var(--accent));
+}
+
+.red-text {
+  color: var(--crimson, var(--accent));
+}
+
+/* ---- Hero (#top) -------------------------------------------------------- */
+
+.kadots-hero {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: var(--space-16) var(--space-12);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.kadots-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: var(--space-10);
+  align-items: center;
+}
+
+.kadots-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-bottom: var(--space-4);
+}
+
+.kadots-hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--crimson, var(--accent));
+  display: inline-block;
+}
+
+.kadots-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  margin: 0 0 var(--space-4);
+  max-width: 14ch;
+}
+
+.kadots-hero-sub {
+  font-size: var(--text-md);
+  line-height: 1.6;
+  color: var(--text-muted);
+  max-width: 44ch;
+  margin: 0 0 var(--space-6);
+}
+
+.kadots-hero-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-10);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* ---- Marquee Strip ------------------------------------------------------ */
+
+.marquee-section {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-sunken);
+  padding: var(--space-4) 0;
+  overflow: hidden;
+}
+
+.marquee {
+  display: flex;
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: kadotsMarquee 32s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.marquee-dot {
+  color: var(--crimson, var(--accent));
+  font-size: 0.75em;
+}
+
+@keyframes kadotsMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* ---- 4-Column Ruled Service / Capability Grid --------------------------- */
+
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.service-card {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: var(--space-6);
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.service-card:hover {
+  background: var(--accent-soft);
+}
+
+.service-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.service-top svg {
+  color: var(--crimson, var(--accent));
+  flex: none;
+}
+
+.service-card h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 var(--space-2);
+  color: var(--text);
+}
+
+.service-card p {
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+@media (max-width: 960px) {
+  .kadots-hero-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .service-grid {
+    grid-template-columns: 1fr;
+  }
+  .service-card {
+    min-height: auto;
+  }
+}
+
+/* ---- 4-Step Journey Band ------------------------------------------------ */
+
+.journey-band {
+  background: var(--surface-raised);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding-block: var(--space-16);
+}
+
+[data-theme="dark"] .journey-band {
+  background: #100c0d;
+}
+
+.journey-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin-top: var(--space-10);
+}
+
+.journey-step {
+  border-top: 1px solid var(--border-strong);
+  padding-top: var(--space-5);
+}
+
+.step-number {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--crimson, var(--accent));
+}
+
+.journey-step h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  margin: var(--space-4) 0 var(--space-2);
+  color: var(--text);
+}
+
+.journey-step p {
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .journey-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+}
+
+@media (max-width: 520px) {
+  .journey-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Pillars in Manifesto / About --------------------------------------- */
+
+.kadots-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-10);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+
+.kadots-pillar-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--crimson, var(--accent));
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+.kadots-pillar h3 {
+  font-size: var(--text-base);
+  font-weight: 600;
+  margin: 0 0 var(--space-1);
+}
+
+.kadots-pillar p {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .kadots-pillars {
+    grid-template-columns: 1fr;
   }
 }

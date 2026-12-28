@@ -114,21 +114,35 @@ async function ensureFeaturedArtists() {
   // Curated editorial entries carried over from the project's own artist sheet.
   // Names and role descriptions are preserved verbatim; nothing else is invented.
   const entries = [
-    { name: 'Madhur Sharma', role: 'Singer-Songwriter', order: 0, isPlaceholder: false },
-    { name: 'Janmejay Tiwari', role: 'Producer & Director', order: 1, isPlaceholder: false },
+    {
+      name: 'Madhur Sharma',
+      role: 'Singer-Songwriter',
+      avatarUrl: '/images/featured/madhur-sharma.webp',
+      order: 0,
+      isPlaceholder: false,
+    },
+    {
+      name: 'Janmejay Tiwari',
+      role: 'Producer & Director',
+      avatarUrl: '/images/featured/janmejay-tiwari.jpg',
+      order: 1,
+      isPlaceholder: false,
+    },
     {
       name: 'Next Big Sound',
       role: 'Multi-Genre Creator',
       note: 'Open slot reserved for the next curated artist.',
+      avatarUrl: '/images/featured/next-big-sound.jpg',
       order: 2,
       isPlaceholder: true,
     },
   ];
 
   for (const entry of entries) {
+    const { avatarUrl, ...rest } = entry;
     await FeaturedArtist.updateOne(
       { name: entry.name },
-      { $setOnInsert: entry },
+      { $setOnInsert: rest, $set: { avatarUrl } },
       { upsert: true },
     );
   }

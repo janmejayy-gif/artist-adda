@@ -22,6 +22,7 @@ const featuredArtistSchema = new mongoose.Schema(
     role: { type: String, trim: true, maxlength: 120, default: '' },
     /** One short editorial line. Never achievements or metrics. */
     note: { type: String, trim: true, maxlength: 280, default: '' },
+    avatarUrl: { type: String, trim: true, maxlength: 500, default: '' },
     profile: { type: mongoose.Schema.Types.ObjectId, ref: 'ArtistProfile', default: null },
     /** Set for a slot that demonstrates the layout rather than a real person. */
     isPlaceholder: { type: Boolean, default: false },

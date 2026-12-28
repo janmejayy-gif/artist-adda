@@ -31,7 +31,7 @@ function applyTheme(theme) {
   root.setAttribute('data-theme', theme);
   // Keep the browser chrome (address bar / PWA bar) in step with the page.
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e0e0d' : '#f8f8f6');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#080808' : '#f8f8f6');
 }
 
 export function ThemeProvider({ children }) {

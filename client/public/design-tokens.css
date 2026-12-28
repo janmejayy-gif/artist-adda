@@ -18,26 +18,27 @@
 :root {
   color-scheme: light;
 
-  /* ---- warm paper & charcoal ink ---- */
-  --surface: #f7f4ee;
-  --surface-raised: #fdfbf7;
-  --surface-sunken: #efe9df;
-  --surface-overlay: #fdfbf7;
+  /* ---- paper & ink (light) + crimson studio accent ---- */
+  --surface: #f8f8f6;
+  --surface-raised: #ffffff;
+  --surface-sunken: #f1f1ee;
+  --surface-overlay: #ffffff;
 
-  --border: #e3dcd0;
-  --border-strong: #cfc5b4;
+  --border: #e4e4e0;
+  --border-strong: #cfcfc8;
 
-  --text: #1f1b16;
-  --text-muted: #5e554a;
-  --text-inverse: #fdfbf7;
+  --text: #141414;
+  --text-muted: #5c5c58;
+  --text-inverse: #ffffff;
 
-  /* One restrained studio-amber accent used for primary actions and key signals. */
-  --accent: #9a3412;
-  --accent-hover: #7c2d12;
-  --accent-pressed: #6c2710;
+  /* Crimson studio accent inspired by Kadots Music. */
+  --accent: #c81e2d;
+  --accent-hover: #a61623;
+  --accent-pressed: #8c121d;
   --accent-contrast: #ffffff;
-  --accent-soft: #f5ede3;
-  --accent-line: #e6d5c3;
+  --accent-soft: #fdf2f2;
+  --accent-line: #f3c6ca;
+  --crimson: #e32636;
 
   /* ---- status: restrained, only where meaning requires a hue ---- */
   --success: #1e6b47;
@@ -50,7 +51,7 @@
   --info-soft: #eef1f5;
 
   /* ---- type ---- */
-  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Manrope", system-ui, -apple-system, sans-serif;
   --font-body: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -135,24 +136,25 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --surface: #12110f;
-  --surface-raised: #1c1a18;
-  --surface-sunken: #0f0e0c;
-  --surface-overlay: #24211e;
+  --surface: #080808;
+  --surface-raised: #111111;
+  --surface-sunken: #050505;
+  --surface-overlay: #181818;
 
-  --border: #2c2824;
-  --border-strong: #3d3731;
+  --border: #262626;
+  --border-strong: #363636;
 
-  --text: #efe9de;
-  --text-muted: #aaa398;
-  --text-inverse: #12110f;
+  --text: #f5f5f5;
+  --text-muted: #9e9e9e;
+  --text-inverse: #080808;
 
-  --accent: #f59e0b;
-  --accent-hover: #fbbf24;
-  --accent-pressed: #d97706;
-  --accent-contrast: #12110f;
-  --accent-soft: #282118;
-  --accent-line: #443522;
+  --accent: #f0525e;
+  --accent-hover: #f6727c;
+  --accent-pressed: #e32636;
+  --accent-contrast: #080808;
+  --accent-soft: #1b1112;
+  --accent-line: #471c20;
+  --crimson: #e32636;
 
   --success: #7cc39c;
   --success-soft: #14211b;

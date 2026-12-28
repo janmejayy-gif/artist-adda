@@ -1,57 +1,88 @@
-import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 
-function prefersReducedMotion() {
-  try {
-    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-  } catch {
-    return false;
-  }
-}
+export const STUDIO_EASE = [0.22, 1, 0.36, 1];
+const hasIO = typeof IntersectionObserver !== 'undefined';
 
 /**
- * Reveals a section once when it enters the viewport using IntersectionObserver.
- * Falls back to immediately visible in environments without IntersectionObserver
- * or when prefers-reduced-motion is enabled.
+ * Smoothly reveals a section once when it enters the viewport.
+ * Honors prefers-reduced-motion via MotionConfig in App.jsx.
  */
-export function RevealSection({ children, className = '', as: Tag = 'section', ...props }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(
-    () => typeof IntersectionObserver === 'undefined' || prefersReducedMotion(),
-  );
-
-  useEffect(() => {
-    if (visible) return undefined;
-    const node = ref.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { threshold: 0.12 },
+export function RevealSection({ children, className = '', as = 'section', delay = 0, ...props }) {
+  if (!hasIO) {
+    const Tag = as;
+    return (
+      <Tag className={className} {...props}>
+        {children}
+      </Tag>
     );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [visible]);
-
+  }
+  const Component = motion[as] || motion.section;
   return (
-    <Tag
-      ref={ref}
-      className={`reveal-section ${visible ? 'is-visible' : ''} ${className}`.trim()}
+    <Component
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.55, delay, ease: STUDIO_EASE }}
+      className={className}
       {...props}
     >
       {children}
-    </Tag>
+    </Component>
+  );
+}
+
+export function MotionStagger({ children, className = '', ...props }) {
+  if (!hasIO) {
+    return (
+      <div className={className} {...props}>
+        {children}
+      </div>
+    );
+  }
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.1 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: { staggerChildren: 0.055 },
+        },
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function MotionItem({ children, className = '', as = 'article', ...props }) {
+  if (!hasIO) {
+    const Tag = as;
+    return (
+      <Tag className={className} {...props}>
+        {children}
+      </Tag>
+    );
+  }
+  const Component = motion[as] || motion.article;
+  return (
+    <Component
+      variants={{
+        hidden: { opacity: 0, y: 14 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.45, ease: STUDIO_EASE },
+        },
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </Component>
   );
 }
 
